@@ -1,0 +1,361 @@
+{
+  "title": "EXAMEN A2 Luisteren 2026 Inburgering - PART 1",
+  "description": "Dutch A2 inburgering listening exam practice. Each scenario is played 3 times, each time with a different question.",
+  "total_scenarios": 8,
+  "scenarios": [
+    {
+      "id": 1,
+      "title": "Steven en Jari op straat",
+      "type": "video",
+      "context": "Steven komt Jari tegen op straat. Ze praten met elkaar.",
+      "dialogue": "Steven: Hey Jari!\nJari: Hey Steven! Hoe gaat het?\nSteven: Heel goed. Vertel, iets te vieren!\nJari: Dani is zwanger. We krijgen een kindje!\nSteven: Wat leuk! Gefeliciteerd, joh! Hoe lang is Dani al zwanger?\nJari: 3 maanden.\nSteven: Leuk! Jullie eerste kindje! Dat moeten we vieren!\nJari: Ja, daarom wilde ik je uitnodigen om komende zaterdag bij ons te komen eten. Een paar vriendinnen van Danielle komen ook, en ik nodig Paul ook uit.\nSteven: Ja, leuk! En hartstikke gezellig, zeg!\nJari: Kan jij helpen klussen de aankomende tijd? Er moeten een aantal muren geschilderd worden en er moet ook een nieuwe vloer komen.\nSteven: Tuurlijk, geen probleem!\nJari: Top! Dan zie ik je zaterdag.\nSteven: Tot dan!",
+      "questions": [
+        {
+          "id": "1a",
+          "question": "Hoe lang is Danielle zwanger?",
+          "options": ["2 maanden", "3 maanden", "4 maanden"],
+          "answer": "3 maanden"
+        },
+        {
+          "id": "1b",
+          "question": "Wanneer komt Jari eten bij Steven en Danielle?",
+          "options": ["woensdag", "zaterdag", "zondag"],
+          "answer": "zaterdag"
+        },
+        {
+          "id": "1c",
+          "question": "Wat vraagt Steven aan Jari?",
+          "options": ["of hij wil komen klussen", "of hij een kinderbedje wil maken", "of hij wil helpen bij het koken"],
+          "answer": "of hij wil komen klussen"
+        }
+      ],
+      "key_vocabulary": [
+        "zwanger - pregnant",
+        "gefeliciteerd - congratulations",
+        "uitnodigen - to invite",
+        "klussen - to do DIY/handywork",
+        "muren schilderen - to paint walls",
+        "vloer - floor",
+        "hartstikke gezellig - really cozy/fun"
+      ],
+      "timestamps": {"start": "00:00:06", "end": "00:04:18"}
+    },
+    {
+      "id": 2,
+      "title": "Hassan en het bedrijfsfilmpje (noten)",
+      "type": "video",
+      "context": "Hassan kijkt naar filmpjes op internet. Hij ziet een filmpje van een bedrijf.",
+      "dialogue": "Zoek jij werk? Wil je met leuke collega's werken? Vind je lekkere en gezonde snacks ook belangrijk? Dan pas jij precies bij ons bedrijf!\n\nWij verkopen allerlei soorten noten. Die noten komen uit veel verschillende landen over de hele wereld: Zuid-Amerika, Azië, Afrika. Het zijn echte wereldnootjes!\n\nIn Nederland verwerken en verpakken we de nootjes in de fabriek. Daarna gaan ze naar verschillende supermarkten.\n\nWe zoeken twee mensen voor in het magazijn, drie chauffeurs, en vijf mensen die in de fabriek willen werken.\n\nWil jij bij ons komen werken? Bel dan naar kantoor. Bel 018 36 544 81.",
+      "questions": [
+        {
+          "id": "2a",
+          "question": "Waarom noemt de man Zuid-Amerika, Azië en Afrika?",
+          "options": ["Daar staan de fabrieken van het bedrijf.", "Daar worden de snacks van het bedrijf verkocht.", "Daar groeien de nootjes die het bedrijf gebruikt."],
+          "answer": "Daar groeien de nootjes die het bedrijf gebruikt."
+        },
+        {
+          "id": "2b",
+          "question": "Aan wie verkoopt het bedrijf de nootjes?",
+          "options": ["Aan restaurants.", "Aan supermarkten.", "Aan scholen."],
+          "answer": "Aan supermarkten."
+        }
+      ],
+      "key_vocabulary": [
+        "noten/nootjes - nuts",
+        "verwerken - to process",
+        "verpakken - to package",
+        "fabriek - factory",
+        "magazijn - warehouse",
+        "chauffeurs - drivers",
+        "gezonde snacks - healthy snacks"
+      ],
+      "timestamps": {"start": "00:04:18", "end": "00:08:07"},
+      "notes": "The SRT only shows 2 repetitions clearly for this scenario, but the third repetition question is missing or the video may not have included a 3rd question."
+    },
+    {
+      "id": 3,
+      "title": "Julio en de cursus Nederlands (omroepbericht)",
+      "type": "audio",
+      "context": "Julio volgt een cursus Nederlands. Hij hoort een omroepbericht.",
+      "dialogue": "Informatie over nieuwe cursussen.\n\nVolgende week starten de nieuwe cursussen. De cursus Nederlands 3 zit bijna vol. Er zijn nog twee plaatsen. Komt u om 1 uur naar lokaal 15 als u deze cursus wilt volgen.\n\nVoor Nederlands 2 maken we een nieuwe groep. Daar zijn nog voldoende plaatsen. U kunt zich hiervoor inschrijven om 1 uur in lokaal 5.\n\nEinde bericht.",
+      "questions": [
+        {
+          "id": "3a",
+          "question": "Julio wil de cursus Nederlands 3 volgen. Hoeveel plaatsen zijn er nog?",
+          "options": ["1", "2", "3, geen, de cursus is vol"],
+          "answer": "2"
+        },
+        {
+          "id": "3b",
+          "question": "Julio wil de cursus Nederlands 3 volgen. Waar kan hij zich aanmelden?",
+          "options": ["In lokaal 1", "In lokaal 2", "In lokaal 5", "In lokaal 15"],
+          "answer": "In lokaal 15"
+        }
+      ],
+      "key_vocabulary": [
+        "omroepbericht - PA announcement",
+        "cursus - course",
+        "bijna vol - almost full",
+        "plaatsen - spots/places",
+        "lokaal - classroom",
+        "inschrijven - to register/enroll",
+        "voldoende - sufficient"
+      ],
+      "timestamps": {"start": "00:07:43", "end": "00:10:38"}
+    },
+    {
+      "id": 4,
+      "title": "Amina en de afgesloten straat (buurthuis)",
+      "type": "video",
+      "context": "Amina is in het buurthuis. De buren van Amina praten met elkaar.",
+      "dialogue": "Buurvrouw 1: Nou ja, het is wel onhandig hè, dat onze straat is afgesloten.\nBuurvrouw 2: Ja, dat wel, maar ja, het is wel goed dat ze de weg weer helemaal mooi maken. Er zaten zoveel gaten in.\nBuurvrouw 1: Ja, maar er komt nog steeds geen nieuwe verlichting, en ook, ze maken niet eens nieuwe parkeerplaatsen.\nBuurvrouw 2: Nou ja, ik vind het maar niks hoor. Al dat gedoe.\nBuurvrouw 1: Hm. Gelukkig is het maar tijdelijk. Volgende week gaat de straat weer open.\nBuurvrouw 2: Nee joh! Die straat blijft dicht tot eind volgende maand, hè.\nBuurvrouw 1: Maar dat duurt nog zes weken! Dat is wel lang, zeg!",
+      "questions": [
+        {
+          "id": "4a",
+          "question": "Waarom is de straat van Amina afgesloten?",
+          "options": ["Om de verlichting te maken.", "Om de weg te repareren.", "Om parkeerplaatsen te maken."],
+          "answer": "Om de weg te repareren."
+        },
+        {
+          "id": "4b",
+          "question": "Wanneer gaat de straat van Amina weer open?",
+          "options": ["Volgende week.", "Over een maand.", "Over 6 weken."],
+          "answer": "Over 6 weken."
+        }
+      ],
+      "key_vocabulary": [
+        "buurthuis - community center",
+        "afgesloten - closed off",
+        "onhandig - inconvenient",
+        "verlichting - street lighting",
+        "parkeerplaatsen - parking spaces",
+        "gaten - holes/potholes",
+        "tijdelijk - temporary",
+        "gedoe - hassle"
+      ],
+      "timestamps": {"start": "00:10:38", "end": "00:13:33"},
+      "notes": "The question about 'over een maand' vs 'over 6 weken' is tricky. The dialogue says 'tot eind volgende maand' (until end of next month) and '6 weken'. The correct answer appears to be 'over 6 weken' based on the answer shown."
+    },
+    {
+      "id": 5,
+      "title": "Fara en het ziekenhuisnieuws",
+      "type": "video",
+      "context": "Fara kijkt naar het nieuws.",
+      "dialogue": "In het ziekenhuis in Amsterdam-Zuid is een waterleiding kapot gegaan. Het ziekenhuis heeft daar veel last van.\n\nDe begane grond van het ziekenhuis is helemaal overstroomd. Alles staat onder water. Gelukkig lagen daar geen patiënten.\n\nAlle patiënten op de eerste verdieping zijn wel naar een andere plek gebracht. Zij slapen nu op de tweede verdieping.\n\nVolgens het ziekenhuis zijn de patiënten niet in gevaar geweest.\n\nDe waterleiding is waarschijnlijk pas donderdag gemaakt. Dat is later dan de gemeente zei. Vanmorgen zei de gemeente dat het maar tot dinsdag zou duren. Vanaf vrijdag is het hele ziekenhuis weer open.\n\nOok het verkeer heeft last van het water. Er rijden voorlopig geen bussen naar het ziekenhuis. Dat komt doordat ook de weg onder water staat. Kom dus ook niet met de tram. U kunt het beste vanaf treinstation Zuid naar het ziekenhuis lopen.",
+      "questions": [
+        {
+          "id": "5a",
+          "question": "Welke patiënten zijn naar een andere plaats gebracht?",
+          "options": ["Alleen de patiënten van de begane grond.", "Alleen de patiënten van de eerste verdieping.", "Alleen de patiënten van de tweede verdieping.", "Alle patiënten van het ziekenhuis."],
+          "answer": "Alleen de patiënten van de eerste verdieping."
+        },
+        {
+          "id": "5b",
+          "question": "Wanneer gaan alle afdelingen van het ziekenhuis weer open?",
+          "options": ["Dinsdag.", "Donderdag.", "Vrijdag."],
+          "answer": "Vrijdag."
+        },
+        {
+          "id": "5c",
+          "question": "Savina is op treinstation Zuid. Hoe kan ze het beste naar het ziekenhuis gaan?",
+          "options": ["Met de tram.", "Met de bus.", "Lopend."],
+          "answer": "Lopend."
+        }
+      ],
+      "key_vocabulary": [
+        "waterleiding - water pipe",
+        "kapot gegaan - broken",
+        "begane grond - ground floor",
+        "overstroomd - flooded",
+        "verdieping - floor/story",
+        "in gevaar - in danger",
+        "gemeente - municipality",
+        "voorlopig - for the time being",
+        "treinstation - train station"
+      ],
+      "timestamps": {"start": "00:13:33", "end": "00:18:15"}
+    },
+    {
+      "id": 6,
+      "title": "Hamza en de snackbar-bestelling (voicemail)",
+      "type": "audio",
+      "context": "Hamza werkt bij een groothandel. Een klant heeft een bestelling ingesproken op de voicemail.",
+      "dialogue": "Eh, ja, Gerrit hier, van Snackbar De Hoek. Ik wil even wat bestellen.\n\nIk wil eh graag zes dozen patat. Niet van die dikke, die moet ik zelf dan nog snijden, eh, maar van die Franse, zeg maar, die dunne.\n\nEen eh, 100 frikandellen en 200 kroketten.\n\nEn eh, even kijken, ook 30 flessen mayonnaise en 20 ketchup.\n\nEn eh, graag 10 dozen colablikjes, maar dan niet van die zwarte, maar die grijze. Cola Light.\n\nEn ja, eh, bestelling gewoon naar de snackbar sturen, maar eh, de rekening wel naar mijn postadres sturen, graag. Niet zoals de vorige keer naar mijn huisadres, want eh, dat is veranderd.\n\nDat was het. Bedankt.",
+      "questions": [
+        {
+          "id": "6a",
+          "question": "Welke patat bestelt meneer Gerritsen?",
+          "options": ["Patat die hij zelf nog moet snijden.", "Dikke patat.", "Franse patat."],
+          "answer": "Franse patat."
+        },
+        {
+          "id": "6b",
+          "question": "Welke cola bestelt meneer Gerritsen?",
+          "options": ["Zes dozen grijze blikjes.", "Zes dozen zwarte blikjes.", "10 dozen grijze blikjes.", "10 dozen zwarte blikjes."],
+          "answer": "10 dozen grijze blikjes."
+        },
+        {
+          "id": "6c",
+          "question": "Waar moet Hamza de rekening naartoe sturen?",
+          "options": ["Naar het huisadres.", "Naar de snackbar.", "Naar het postadres."],
+          "answer": "Naar het postadres."
+        }
+      ],
+      "key_vocabulary": [
+        "groothandel - wholesale company",
+        "bestelling - order",
+        "ingesproken - left (on voicemail)",
+        "dozen - boxes",
+        "patat - fries",
+        "frikandellen - frikandel (Dutch snack)",
+        "kroketten - croquettes",
+        "blikjes - cans",
+        "rekening - invoice/bill",
+        "postadres - mailing address"
+      ],
+      "timestamps": {"start": "00:18:15", "end": "00:22:47"}
+    },
+    {
+      "id": 7,
+      "title": "Melvin, Enrico en de docent Engels",
+      "type": "video",
+      "context": "Melvin doet een cursus Engels. Zijn medecursist Enrico praat met de docent.",
+      "dialogue": "Docent: Hier, Rico. Je schrijfopdracht.\nEnrico: Oké, dankjewel.\nDocent: Ja, eh, je hebt bijna geen fouten gemaakt met de volgorde van de woorden. Heel goed. Soms maak je nog een foutje met de werkwoorden, maar die hoef je ook nog niet allemaal te kennen. Alleen, eh, ja, niet alle woorden zijn goed geschreven. Kijk, er zitten nog best veel spelfouten in.\nEnrico: Ja, ik zie het. Oh, ik kon ook niet alle woorden vinden in mijn woordenboek.\nDocent: Oké, ehm, misschien kan iemand je brief nog eens doorlezen als hij af is. Heb je dat aan iemand gevraagd?\nEnrico: Ehm, nee.\nDocent: Oké. Nou, je kunt de volgende keer je brief aan een medecursist geven, eh, aan Melvin bijvoorbeeld, of iemand anders. Die kan er dan nog fouten uithalen.\nEnrico: Hm, oké.\nDocent: Ja, en voor Melvin is dat ook een goede extra oefening.\nEnrico: Ja, dat is een goed idee.\nDocent: Goed. Oké, dan zie ik jullie de volgende les weer.\nEnrico: Oké, tot donderdag.\nDocent: Tot donderdag. Tot ziens.",
+      "questions": [
+        {
+          "id": "7a",
+          "question": "Waarmee heeft Enrico de meeste fouten gemaakt in zijn brief?",
+          "options": ["Met de volgorde van de woorden.", "Met de spelling.", "Met de werkwoorden."],
+          "answer": "Met de spelling."
+        },
+        {
+          "id": "7b",
+          "question": "Welk advies over brieven schrijven geeft de docent aan Enrico?",
+          "options": ["Laat je brief controleren door iemand anders.", "Gebruik een woordenboek tijdens het schrijven.", "Lees je brief nog een keer door als je klaar bent."],
+          "answer": "Laat je brief controleren door iemand anders."
+        }
+      ],
+      "key_vocabulary": [
+        "schrijfopdracht - writing assignment",
+        "volgorde - word order",
+        "spelfouten - spelling mistakes",
+        "werkwoorden - verbs",
+        "woordenboek - dictionary",
+        "doorlezen - to proofread/read through",
+        "medecursist - fellow student",
+        "fouten uithalen - to find/remove errors"
+      ],
+      "timestamps": {"start": "00:22:47", "end": "00:26:50"}
+    },
+    {
+      "id": 8,
+      "title": "Sonja en het voicemailbericht van Zinep",
+      "type": "audio",
+      "context": "Sonja luistert naar een voicemailbericht van haar vriendin Zinep.",
+      "dialogue": "Welkom bij voicemail van Telework. U heeft één nieuw bericht.\n\nHoi, met Zinep. Ik bel even over vanavond. We hadden afgesproken om naar die pizzeria te gaan, maar hij is gesloten. Er is een bedrijfsfeest.\n\nEhm, morgenavond is het restaurant wel open. Kun jij dan toevallig ook, om 7 uur? Ik zal wel reserveren.\n\nEh, oh ja, ik ga morgenavond ook nog met mijn broer Moerat naar de film. Vind je het leuk om na het eten met ons mee te gaan naar de film?\n\nIk zal je — zal ik je thuis komen ophalen? Dan zien we mijn broer later bij de bioscoop.\n\nDus wil je mij even terugbellen? Dank je. Dag.",
+      "questions": [
+        {
+          "id": "8a",
+          "question": "Waar wil Zinep eten?",
+          "options": ["Bij Sonja thuis.", "In de bioscoop.", "In een restaurant."],
+          "answer": "In een restaurant."
+        },
+        {
+          "id": "8b",
+          "question": "Hoe laat wil Zinep afspreken?",
+          "options": ["Vanavond om 6 uur.", "Vanavond om 7 uur.", "Morgenavond om 6 uur.", "Morgenavond om 7 uur."],
+          "answer": "Morgenavond om 7 uur."
+        },
+        {
+          "id": "8c",
+          "question": "Wie is Moerat?",
+          "options": ["Een broer van Zinep.", "Een collega van Zinep.", "Een vriend van Zinep."],
+          "answer": "Een broer van Zinep."
+        }
+      ],
+      "key_vocabulary": [
+        "voicemailbericht - voicemail message",
+        "afgesproken - agreed/planned",
+        "gesloten - closed",
+        "bedrijfsfeest - company party",
+        "reserveren - to reserve",
+        "ophalen - to pick up",
+        "bioscoop - cinema",
+        "terugbellen - to call back"
+      ],
+      "timestamps": {"start": "00:26:50", "end": "00:31:42"}
+    },
+    {
+      "id": 9,
+      "title": "Paula en de cursus verhalen schrijven",
+      "type": "video",
+      "context": "Paula zit op een cursus verhalen schrijven. Ze luistert naar haar docent.",
+      "dialogue": "Docent: Hallo allemaal!\nCursisten: Hallo!\nDocent: Vandaag bespreek ik de laatste opdracht met jullie. Jullie korte verhaal, dat jullie als huiswerkopdracht hadden gemaakt. We gaan straks samen jullie verhalen lezen.\n\nMaar eerst bespreek ik het natuurproject waar we morgen mee gaan starten. Voor dit project gaan jullie een aantal verhalen schrijven over de natuur. We gaan morgen dan ook echt de natuur in.\n\nAan het einde van de les spreken we af wie morgen wat meeneemt. Ik bedoel een woordenboek ofzo, maar iedereen moet zijn eigen schrijfblok meenemen.\n\nLet op: we spreken morgen om 10 uur in het park af, dus niet op school. Via het park lopen we dan naar de stadsboerderij.\n\nDit project is een goede oefening voor het examen, maar daarover later meer.\n\nGoed, dan ga ik nu over naar het lezen van jullie korte verhalen.",
+      "questions": [
+        {
+          "id": "9a",
+          "question": "Wat moeten de cursisten voor het natuurproject doen?",
+          "options": ["Verhalen zoeken.", "Verhalen lezen.", "Verhalen schrijven."],
+          "answer": "Verhalen schrijven."
+        },
+        {
+          "id": "9b",
+          "question": "Waar spreken de cursisten morgen af?",
+          "options": ["In het park.", "Op school.", "Bij de boerderij."],
+          "answer": "In het park."
+        }
+      ],
+      "key_vocabulary": [
+        "verhalen schrijven - to write stories",
+        "huiswerkopdracht - homework assignment",
+        "natuurproject - nature project",
+        "schrijfblok - writing pad/notebook",
+        "stadsboerderij - city farm",
+        "afspreken - to meet/arrange",
+        "meenemen - to bring along"
+      ],
+      "timestamps": {"start": "00:31:42", "end": "00:35:44"}
+    },
+    {
+      "id": 10,
+      "title": "Mila, Carla en de Koningsdag op school",
+      "type": "video",
+      "context": "De kinderen van Mila en Carla zitten op de basisschool. Mila en Carla praten met de leraar van hun kinderen.",
+      "dialogue": "Leraar: Hallo, hallo, welkom!\nMila/Carla: Hallo!\nLeraar: Ja, eh, jullie gaan helpen bij het Koningsdagontbijt, op vrijdag 27 april. Het begint om 8:30. Dan ontbijten we dus met de hele klas op school.\n\nDaarna, om eh, ja, om 9:30 gaan we naar buiten, naar het sportveld. Daarbij helpen al andere ouders.\n\nMila: Oké. Dus de kinderen komen om 8:30. Hoe laat moeten we alles klaarzetten?\nLeraar: Nou, eh, dat duurt wel een half uur, denk ik.\nCarla: Ja, dan zijn wij er om 8 uur.\nLeraar: Goed.\nMila: Oh trouwens, moeten wij ook boodschappen doen voor het ontbijt?\nLeraar: Eh, even kijken. Nee, nee hoor, dat doet de moeder van Giovanni. Die heeft een grote auto.\nCarla: Mooi.\n\nMila: En, ehm, na het ontbijt, wat gaan de kinderen dan doen?\nLeraar: Eh, eerst gaan we dansen op een heel leuk lied. En daarna doen we allerlei spellen. En aan het eind van de dag is er een wedstrijd: dan gaan de kinderen hun fiets versieren, en de mooiste fiets wint een prijs.\n\nLeraar: Het wordt vast een leuke dag!",
+      "questions": [
+        {
+          "id": "10a",
+          "question": "Wat moeten Mila en Carla op 27 april doen?",
+          "options": ["Helpen met boodschappen doen.", "Helpen bij het ontbijt.", "Helpen bij de sportdag."],
+          "answer": "Helpen bij het ontbijt."
+        },
+        {
+          "id": "10b",
+          "question": "Hoe laat moeten Mila en Carla op 27 april op school zijn?",
+          "options": ["Om 8 uur.", "Om 8:30."],
+          "answer": "Om 8 uur."
+        },
+        {
+          "id": "10c",
+          "question": "Waarmee eindigt de Koningsdag?",
+          "options_note": "The SRT file is cut off at this point. The question is visible but the answer options are not fully shown in the subtitles.",
+          "question_full": "Waarmee eindigt de Koningsdag?",
+          "options": ["(cut off in SRT - likely involves: dansen / spellen / fietsen versieren)"],
+          "answer": "Fietsen versieren (fiets versieren wedstrijd)",
+          "note": "SRT file ends abruptly; answer inferred from the dialogue content where the last activity mentioned is the bike decorating contest."
+        }
+      ],
+      "key_vocabulary": [
+        "Koningsdag - King's Day",
+        "ontbijt - breakfast",
+        "klaarzetten - to set up/prepare",
+        "boodschappen doen - to do groceries",
+        "sportveld - sports field",
+        "versieren - to decorate",
+        "wedstrijd - competition/contest",
+        "fiets - bicycle"
+      ],
+      "timestamps": {"start": "00:35:44", "end": "00:42:03"}
+    }
+  ]
+}

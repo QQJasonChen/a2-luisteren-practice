@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A2 Luisteren — 聽力跟讀練習</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --card: #1a1a2e;
+    --accent: #e94560;
+    --accent2: #0f3460;
+    --text: #eee;
+    --muted: #888;
+    --green: #4ecca3;
+    --orange: #f5a623;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 24px 0 16px;
+    border-bottom: 1px solid #333;
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 1.5em; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.9em; }
+
+  /* Scenario selector */
+  .scenario-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .scenario-btn {
+    background: var(--card);
+    border: 2px solid transparent;
+    color: var(--text);
+    padding: 12px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.85em;
+    transition: all 0.2s;
+  }
+  .scenario-btn:hover { border-color: var(--accent); }
+  .scenario-btn.active { border-color: var(--accent); background: #2a1a3e; }
+  .scenario-btn .num { color: var(--accent); font-weight: 700; }
+  .scenario-btn .type { color: var(--muted); font-size: 0.8em; }
+
+  /* Player section */
+  #player-section { display: none; }
+
+  .context-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .context-box h2 { font-size: 1.2em; margin-bottom: 8px; }
+  .context-box .ctx { color: var(--muted); font-size: 0.9em; margin-bottom: 4px; }
+  .context-box .ctx-zh { color: #aaa; font-size: 0.85em; }
+
+  /* Audio player */
+  .player-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .player-box h3 { margin-bottom: 12px; font-size: 1em; }
+
+  /* Waveform / progress bar */
+  .progress-container {
+    position: relative;
+    height: 48px;
+    background: #111;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    width: 0%;
+    border-radius: 8px;
+    transition: width 0.1s linear;
+  }
+  .ab-marker {
+    position: absolute;
+    top: 0;
+    width: 3px;
+    height: 100%;
+    z-index: 2;
+  }
+  .ab-marker.a-marker { background: var(--green); }
+  .ab-marker.b-marker { background: var(--orange); }
+  .ab-region {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: rgba(78, 204, 163, 0.15);
+    z-index: 1;
+  }
+  .time-display {
+    position: absolute;
+    bottom: 4px;
+    right: 8px;
+    font-size: 0.75em;
+    color: var(--muted);
+    z-index: 3;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .ctrl-btn {
+    background: var(--accent2);
+    border: none;
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background 0.2s;
+  }
+  .ctrl-btn:hover { background: #1a4a80; }
+  .ctrl-btn.active { background: var(--accent); }
+  .ctrl-btn.play-btn { background: var(--green); color: #000; font-weight: 700; min-width: 60px; }
+  .ctrl-btn.play-btn:hover { background: #3db88a; }
+
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+  .speed-control input[type=range] {
+    width: 80px;
+    accent-color: var(--accent);
+  }
+
+  .ab-info {
+    display: flex;
+    gap: 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  .ab-info span { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.green { background: var(--green); }
+  .dot.orange { background: var(--orange); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #333;
+  }
+  .tab {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 0.9em;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Dialogue */
+  .dialogue-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .dialogue-line {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    line-height: 1.6;
+    font-size: 0.95em;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    position: relative;
+  }
+  .dialogue-line:hover { background: #2a2a3e; }
+  .dialogue-line.highlight {
+    background: rgba(233, 69, 96, 0.2);
+    box-shadow: inset 3px 0 0 var(--accent);
+    transform: translateX(4px);
+  }
+  .dialogue-line .speaker { color: var(--green); font-weight: 600; white-space: nowrap; }
+  .dialogue-line .line-text { flex: 1; }
+  .line-repeat-btn {
+    background: none;
+    border: 1px solid #444;
+    color: var(--muted);
+    font-size: 0.7em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .dialogue-line:hover .line-repeat-btn { opacity: 1; }
+  .line-repeat-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Quiz */
+  .quiz-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .question {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #333;
+  }
+  .question:last-child { border-bottom: none; margin-bottom: 0; }
+  .question h4 { margin-bottom: 10px; font-size: 0.95em; }
+  .option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #111;
+    border: 2px solid #333;
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s;
+  }
+  .option:hover { border-color: var(--accent); }
+  .option.correct { border-color: var(--green); background: rgba(78, 204, 163, 0.15); }
+  .option.wrong { border-color: var(--accent); background: rgba(233, 69, 96, 0.15); }
+  .option.disabled { pointer-events: none; opacity: 0.7; }
+
+  .score-bar {
+    margin-top: 16px;
+    padding: 12px;
+    background: #111;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.95em;
+    display: none;
+  }
+
+  /* Vocab */
+  .vocab-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .vocab-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #222;
+    font-size: 0.9em;
+  }
+  .vocab-item:last-child { border-bottom: none; }
+  .vocab-nl { font-weight: 600; color: var(--green); }
+  .vocab-en { color: var(--muted); }
+
+  /* Keyboard hint */
+  .kbd-hint {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: var(--card);
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.75em;
+    color: var(--muted);
+    z-index: 100;
+    transition: opacity 0.3s;
+    line-height: 1.8;
+  }
+  .kbd-hint kbd {
+    background: #333;
+    border: 1px solid #555;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: monospace;
+    color: var(--text);
+    font-size: 0.95em;
+  }
+  .kbd-hint .close-hint {
+    position: absolute; top: 4px; right: 8px;
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 1em;
+  }
+
+  /* Score badge on scenario card */
+  .scenario-btn .score-badge {
+    display: inline-block;
+    font-size: 0.7em;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-left: 4px;
+    font-weight: 700;
+  }
+  .score-badge.perfect { background: rgba(78,204,163,0.2); color: var(--green); }
+  .score-badge.good { background: rgba(245,166,35,0.2); color: var(--orange); }
+  .score-badge.low { background: rgba(233,69,96,0.2); color: var(--accent); }
+
+  /* Chinese translation */
+  .line-zh {
+    font-size: 0.8em;
+    color: #7a7a9e;
+    margin-top: 2px;
+    padding-left: 2px;
+    display: none;
+    line-height: 1.4;
+  }
+  .show-zh .line-zh { display: block; }
+
+  /* Dictation mode */
+  .dictation-mode .line-text {
+    filter: blur(6px);
+    transition: filter 0.3s;
+    user-select: none;
+  }
+  .dictation-mode .line-zh { display: none !important; }
+  .dictation-mode .dialogue-line:hover .line-text,
+  .dictation-mode .dialogue-line.revealed .line-text { filter: none; }
+  .dictation-mode .dialogue-line.highlight .line-text { filter: blur(3px); }
+  .dictation-mode .dialogue-line.highlight.revealed .line-text { filter: none; }
+
+  /* Mode toggle bar */
+  .mode-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 6px 0;
+  }
+  .mode-btn {
+    background: #222;
+    border: 1px solid #444;
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8em;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover { border-color: var(--accent); color: var(--text); }
+  .mode-btn.active { background: var(--accent2); border-color: var(--accent); color: var(--text); }
+
+  /* Sentence nav */
+  .sentence-nav {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .nav-btn {
+    background: var(--accent2);
+    border: none;
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: #1a4a80; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* Echo method overlay */
+  .echo-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 200;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 24px;
+  }
+  .echo-overlay.active { display: flex; }
+  .echo-phase {
+    font-size: 1.4em;
+    font-weight: 700;
+    text-align: center;
+    min-height: 2em;
+  }
+  .echo-phase .emoji { font-size: 2.5em; display: block; margin-bottom: 12px; }
+  .echo-phase .label { color: var(--green); font-size: 0.7em; text-transform: uppercase; letter-spacing: 2px; }
+  .echo-sentence {
+    font-size: 1.15em;
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.7;
+    padding: 16px 24px;
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid #333;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .echo-sentence .nl { color: var(--text); }
+  .echo-sentence .zh { color: #7a7a9e; font-size: 0.8em; margin-top: 8px; }
+  .echo-progress-ring {
+    width: 120px; height: 120px;
+    position: relative;
+  }
+  .echo-progress-ring svg { transform: rotate(-90deg); }
+  .echo-progress-ring circle {
+    fill: none;
+    stroke-width: 4;
+  }
+  .echo-ring-bg { stroke: #333; }
+  .echo-ring-fg { stroke: var(--green); stroke-linecap: round; transition: stroke-dashoffset 0.1s linear; }
+  .echo-ring-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2em;
+    font-weight: 800;
+  }
+  .echo-controls {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .echo-ctrl {
+    background: var(--card);
+    border: 1px solid #444;
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s;
+  }
+  .echo-ctrl:hover { border-color: var(--accent); }
+  .echo-ctrl.primary { background: var(--green); color: #000; font-weight: 700; border: none; }
+  .echo-ctrl.primary:hover { background: #3db88a; }
+  .echo-settings {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.8em;
+    margin-top: 8px;
+  }
+  .echo-settings label { display: flex; align-items: center; gap: 6px; }
+  .echo-settings input[type=range] { width: 60px; accent-color: var(--green); }
+  .echo-counter {
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+
+  /* Progress segment markers */
+  .segment-marker {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: rgba(255,255,255,0.15);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Overall progress bar */
+  .overall-progress {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .overall-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #333;
+    transition: background 0.3s;
+  }
+  .overall-dot.done { background: var(--green); }
+  .overall-dot.partial { background: var(--orange); }
+  .overall-dot.current { box-shadow: 0 0 0 2px var(--accent); }
+  .overall-label { color: var(--muted); font-size: 0.75em; margin-left: 8px; }
+
+  /* Dialogue box scroll */
+  .dialogue-box {
+    max-height: 400px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+  .dialogue-box::-webkit-scrollbar { width: 4px; }
+  .dialogue-box::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .scenario-list { grid-template-columns: repeat(2, 1fr); }
+    .controls { gap: 6px; }
+    .ctrl-btn { padding: 8px 12px; font-size: 0.85em; }
+    .speed-control { margin-left: 0; width: 100%; justify-content: center; margin-top: 4px; }
+    .kbd-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🎧 A2 Luisteren Practice</h1>
+    <p>聽力跟讀練習 — A-B Loop + 測驗</p>
+  </header>
+
+  <div class="scenario-list" id="scenario-list"></div>
+
+  <div id="player-section">
+    <div class="context-box" id="context-box">
+      <h2 id="scenario-title"></h2>
+      <div class="ctx" id="scenario-context"></div>
+      <div class="ctx-zh" id="scenario-context-zh"></div>
+    </div>
+
+    <div class="player-box">
+      <h3>🔊 播放器 — 點擊進度條設定 A-B 區間</h3>
+      <div class="progress-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+        <div class="ab-marker a-marker" id="a-marker" style="display:none"></div>
+        <div class="ab-marker b-marker" id="b-marker" style="display:none"></div>
+        <div class="ab-region" id="ab-region" style="display:none"></div>
+        <div class="time-display" id="time-display">0:00 / 0:00</div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn play-btn" id="play-btn" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" id="set-a-btn" onclick="setA()">Set A</button>
+        <button class="ctrl-btn" id="set-b-btn" onclick="setB()">Set B</button>
+        <button class="ctrl-btn" id="loop-btn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="ctrl-btn" onclick="clearAB()">Clear</button>
+        <button class="ctrl-btn" onclick="skipBack()">⏪ 3s</button>
+        <button class="ctrl-btn active" id="source-btn" onclick="toggleSource()">🎤 第一遍對話</button>
+        <button class="ctrl-btn active" id="sync-btn" onclick="toggleSync()">📝 同步</button>
+        <div class="speed-control">
+          <span>速度</span>
+          <input type="range" id="speed-slider" min="0.5" max="1.5" step="0.05" value="0.8" oninput="changeSpeed(this.value)">
+          <span id="speed-label">0.8x</span>
+        </div>
+      </div>
+
+      <div class="ab-info">
+        <span><span class="dot green"></span> A: <span id="a-time">—</span></span>
+        <span><span class="dot orange"></span> B: <span id="b-time">—</span></span>
+        <span>🔁 <span id="loop-count">0</span> 次</span>
+        <div class="sentence-nav" style="margin-left:auto">
+          <button class="nav-btn" onclick="prevSentence()" title="上一句">⏮</button>
+          <button class="nav-btn" onclick="nextSentence()" title="下一句">⏭</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overall-progress" id="overall-progress"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('dialogue')">📖 對話</button>
+      <button class="tab" onclick="switchTab('quiz')">📝 測驗</button>
+      <button class="tab" onclick="switchTab('vocab')">📚 詞彙</button>
+    </div>
+
+    <div class="tab-content active" id="tab-dialogue">
+      <div class="mode-bar">
+        <button class="mode-btn" id="zh-toggle" onclick="toggleZh()">中文翻譯</button>
+        <button class="mode-btn" id="dictation-toggle" onclick="toggleDictation()">👂 聽寫模式</button>
+        <button class="mode-btn" id="echo-toggle" onclick="openEcho()" style="background:#1a3a2e;border-color:#4ecca3;color:#4ecca3">🔄 迴音法 Echo</button>
+      </div>
+      <div class="dialogue-box" id="dialogue-box"></div>
+    </div>
+    <div class="tab-content" id="tab-quiz">
+      <div class="quiz-box" id="quiz-box"></div>
+      <div class="score-bar" id="score-bar"></div>
+    </div>
+    <div class="tab-content" id="tab-vocab">
+      <div class="vocab-box" id="vocab-box"></div>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+
+<!-- Echo Method Overlay -->
+<div class="echo-overlay" id="echo-overlay">
+  <div class="echo-counter" id="echo-counter">第 1 / 5 句</div>
+  <div class="echo-phase" id="echo-phase">
+    <span class="emoji">🎧</span>
+    <div>準備開始</div>
+    <div class="label">ECHO METHOD</div>
+  </div>
+  <div class="echo-progress-ring" id="echo-ring">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle class="echo-ring-bg" cx="60" cy="60" r="54"/>
+      <circle class="echo-ring-fg" id="echo-ring-fg" cx="60" cy="60" r="54"
+        stroke-dasharray="339.3" stroke-dashoffset="0"/>
+    </svg>
+    <div class="echo-ring-label" id="echo-ring-label">▶</div>
+  </div>
+  <div class="echo-sentence" id="echo-sentence">
+    <div>選一個情境，開始迴音法練習</div>
+  </div>
+  <div class="echo-controls">
+    <button class="echo-ctrl" onclick="echoReplay()">🔄 重聽</button>
+    <button class="echo-ctrl primary" id="echo-main-btn" onclick="echoNext()">▶ 開始</button>
+    <button class="echo-ctrl" onclick="echoSkip()">⏭ 下一句</button>
+    <button class="echo-ctrl" onclick="closeEcho()">✕ 結束</button>
+  </div>
+  <div class="echo-settings">
+    <label>迴音時間 <input type="range" id="echo-pause" min="1" max="6" step="0.5" value="3"> <span id="echo-pause-label">3s</span></label>
+    <label>覆誦時間 <input type="range" id="echo-repeat" min="2" max="8" step="0.5" value="4"> <span id="echo-repeat-label">4s</span></label>
+    <label><input type="checkbox" id="echo-auto" checked> 自動下一句</label>
+  </div>
+</div>
+
+<script>
+// ── Data ──
+const scenarios = [{"id":1,"title":"Steven en Jari op straat","type":"video","context":"Steven komt Jari tegen op straat. Ze praten met elkaar.","dialogue":"Steven: Hey Jari!\nJari: Hey Steven! Hoe gaat het?\nSteven: Heel goed. Vertel, iets te vieren!\nJari: Dani is zwanger. We krijgen een kindje!\nSteven: Wat leuk! Gefeliciteerd, joh! Hoe lang is Dani al zwanger?\nJari: 3 maanden.\nSteven: Leuk! Jullie eerste kindje! Dat moeten we vieren!\nJari: Ja, daarom wilde ik je uitnodigen om komende zaterdag bij ons te komen eten. Een paar vriendinnen van Danielle komen ook, en ik nodig Paul ook uit.\nSteven: Ja, leuk! En hartstikke gezellig, zeg!\nJari: Kan jij helpen klussen de aankomende tijd? Er moeten een aantal muren geschilderd worden en er moet ook een nieuwe vloer komen.\nSteven: Tuurlijk, geen probleem!\nJari: Top! Dan zie ik je zaterdag.\nSteven: Tot dan!","questions":[{"id":"1a","question":"Hoe lang is Danielle zwanger?","options":["2 maanden","3 maanden","4 maanden"],"answer":"3 maanden"},{"id":"1b","question":"Wanneer komt Jari eten bij Steven en Danielle?","options":["woensdag","zaterdag","zondag"],"answer":"zaterdag"},{"id":"1c","question":"Wat vraagt Steven aan Jari?","options":["of hij wil komen klussen","of hij een kinderbedje wil maken","of hij wil helpen bij het koken"],"answer":"of hij wil komen klussen"}],"key_vocabulary":["zwanger - pregnant","gefeliciteerd - congratulations","uitnodigen - to invite","klussen - to do DIY/handywork","muren schilderen - to paint walls","vloer - floor","hartstikke gezellig - really cozy/fun"],"timestamps":{"start":"00:00:06","end":"00:04:18"}},{"id":2,"title":"Hassan en het bedrijfsfilmpje (noten)","type":"video","context":"Hassan kijkt naar filmpjes op internet. Hij ziet een filmpje van een bedrijf.","dialogue":"Zoek jij werk? Wil je met leuke collega's werken? Vind je lekkere en gezonde snacks ook belangrijk? Dan pas jij precies bij ons bedrijf!\n\nWij verkopen allerlei soorten noten. Die noten komen uit veel verschillende landen over de hele wereld: Zuid-Amerika, Azië, Afrika. Het zijn echte wereldnootjes!\n\nIn Nederland verwerken en verpakken we de nootjes in de fabriek. Daarna gaan ze naar verschillende supermarkten.\n\nWe zoeken twee mensen voor in het magazijn, drie chauffeurs, en vijf mensen die in de fabriek willen werken.\n\nWil jij bij ons komen werken? Bel dan naar kantoor. Bel 018 36 544 81.","questions":[{"id":"2a","question":"Waarom noemt de man Zuid-Amerika, Azië en Afrika?","options":["Daar staan de fabrieken van het bedrijf.","Daar worden de snacks van het bedrijf verkocht.","Daar groeien de nootjes die het bedrijf gebruikt."],"answer":"Daar groeien de nootjes die het bedrijf gebruikt."},{"id":"2b","question":"Aan wie verkoopt het bedrijf de nootjes?","options":["Aan restaurants.","Aan supermarkten.","Aan scholen."],"answer":"Aan supermarkten."}],"key_vocabulary":["noten/nootjes - nuts","verwerken - to process","verpakken - to package","fabriek - factory","magazijn - warehouse","chauffeurs - drivers","gezonde snacks - healthy snacks"],"timestamps":{"start":"00:04:18","end":"00:08:07"},"notes":"The SRT only shows 2 repetitions clearly for this scenario, but the third repetition question is missing or the video may not have included a 3rd question."},{"id":3,"title":"Julio en de cursus Nederlands (omroepbericht)","type":"audio","context":"Julio volgt een cursus Nederlands. Hij hoort een omroepbericht.","dialogue":"Informatie over nieuwe cursussen.\n\nVolgende week starten de nieuwe cursussen. De cursus Nederlands 3 zit bijna vol. Er zijn nog twee plaatsen. Komt u om 1 uur naar lokaal 15 als u deze cursus wilt volgen.\n\nVoor Nederlands 2 maken we een nieuwe groep. Daar zijn nog voldoende plaatsen. U kunt zich hiervoor inschrijven om 1 uur in lokaal 5.\n\nEinde bericht.","questions":[{"id":"3a","question":"Julio wil de cursus Nederlands 3 volgen. Hoeveel plaatsen zijn er nog?","options":["1","2","3, geen, de cursus is vol"],"answer":"2"},{"id":"3b","question":"Julio wil de cursus Nederlands 3 volgen. Waar kan hij zich aanmelden?","options":["In lokaal 1","In lokaal 2","In lokaal 5","In lokaal 15"],"answer":"In lokaal 15"}],"key_vocabulary":["omroepbericht - PA announcement","cursus - course","bijna vol - almost full","plaatsen - spots/places","lokaal - classroom","inschrijven - to register/enroll","voldoende - sufficient"],"timestamps":{"start":"00:07:43","end":"00:10:38"}},{"id":4,"title":"Amina en de afgesloten straat (buurthuis)","type":"video","context":"Amina is in het buurthuis. De buren van Amina praten met elkaar.","dialogue":"Buurvrouw 1: Nou ja, het is wel onhandig hè, dat onze straat is afgesloten.\nBuurvrouw 2: Ja, dat wel, maar ja, het is wel goed dat ze de weg weer helemaal mooi maken. Er zaten zoveel gaten in.\nBuurvrouw 1: Ja, maar er komt nog steeds geen nieuwe verlichting, en ook, ze maken niet eens nieuwe parkeerplaatsen.\nBuurvrouw 2: Nou ja, ik vind het maar niks hoor. Al dat gedoe.\nBuurvrouw 1: Hm. Gelukkig is het maar tijdelijk. Volgende week gaat de straat weer open.\nBuurvrouw 2: Nee joh! Die straat blijft dicht tot eind volgende maand, hè.\nBuurvrouw 1: Maar dat duurt nog zes weken! Dat is wel lang, zeg!","questions":[{"id":"4a","question":"Waarom is de straat van Amina afgesloten?","options":["Om de verlichting te maken.","Om de weg te repareren.","Om parkeerplaatsen te maken."],"answer":"Om de weg te repareren."},{"id":"4b","question":"Wanneer gaat de straat van Amina weer open?","options":["Volgende week.","Over een maand.","Over 6 weken."],"answer":"Over 6 weken."}],"key_vocabulary":["buurthuis - community center","afgesloten - closed off","onhandig - inconvenient","verlichting - street lighting","parkeerplaatsen - parking spaces","gaten - holes/potholes","tijdelijk - temporary","gedoe - hassle"],"timestamps":{"start":"00:10:38","end":"00:13:33"},"notes":"The question about 'over een maand' vs 'over 6 weken' is tricky. The dialogue says 'tot eind volgende maand' (until end of next month) and '6 weken'. The correct answer appears to be 'over 6 weken' based on the answer shown."},{"id":5,"title":"Fara en het ziekenhuisnieuws","type":"video","context":"Fara kijkt naar het nieuws.","dialogue":"In het ziekenhuis in Amsterdam-Zuid is een waterleiding kapot gegaan. Het ziekenhuis heeft daar veel last van.\n\nDe begane grond van het ziekenhuis is helemaal overstroomd. Alles staat onder water. Gelukkig lagen daar geen patiënten.\n\nAlle patiënten op de eerste verdieping zijn wel naar een andere plek gebracht. Zij slapen nu op de tweede verdieping.\n\nVolgens het ziekenhuis zijn de patiënten niet in gevaar geweest.\n\nDe waterleiding is waarschijnlijk pas donderdag gemaakt. Dat is later dan de gemeente zei. Vanmorgen zei de gemeente dat het maar tot dinsdag zou duren. Vanaf vrijdag is het hele ziekenhuis weer open.\n\nOok het verkeer heeft last van het water. Er rijden voorlopig geen bussen naar het ziekenhuis. Dat komt doordat ook de weg onder water staat. Kom dus ook niet met de tram. U kunt het beste vanaf treinstation Zuid naar het ziekenhuis lopen.","questions":[{"id":"5a","question":"Welke patiënten zijn naar een andere plaats gebracht?","options":["Alleen de patiënten van de begane grond.","Alleen de patiënten van de eerste verdieping.","Alleen de patiënten van de tweede verdieping.","Alle patiënten van het ziekenhuis."],"answer":"Alleen de patiënten van de eerste verdieping."},{"id":"5b","question":"Wanneer gaan alle afdelingen van het ziekenhuis weer open?","options":["Dinsdag.","Donderdag.","Vrijdag."],"answer":"Vrijdag."},{"id":"5c","question":"Savina is op treinstation Zuid. Hoe kan ze het beste naar het ziekenhuis gaan?","options":["Met de tram.","Met de bus.","Lopend."],"answer":"Lopend."}],"key_vocabulary":["waterleiding - water pipe","kapot gegaan - broken","begane grond - ground floor","overstroomd - flooded","verdieping - floor/story","in gevaar - in danger","gemeente - municipality","voorlopig - for the time being","treinstation - train station"],"timestamps":{"start":"00:13:33","end":"00:18:15"}},{"id":6,"title":"Hamza en de snackbar-bestelling (voicemail)","type":"audio","context":"Hamza werkt bij een groothandel. Een klant heeft een bestelling ingesproken op de voicemail.","dialogue":"Eh, ja, Gerrit hier, van Snackbar De Hoek. Ik wil even wat bestellen.\n\nIk wil eh graag zes dozen patat. Niet van die dikke, die moet ik zelf dan nog snijden, eh, maar van die Franse, zeg maar, die dunne.\n\nEen eh, 100 frikandellen en 200 kroketten.\n\nEn eh, even kijken, ook 30 flessen mayonnaise en 20 ketchup.\n\nEn eh, graag 10 dozen colablikjes, maar dan niet van die zwarte, maar die grijze. Cola Light.\n\nEn ja, eh, bestelling gewoon naar de snackbar sturen, maar eh, de rekening wel naar mijn postadres sturen, graag. Niet zoals de vorige keer naar mijn huisadres, want eh, dat is veranderd.\n\nDat was het. Bedankt.","questions":[{"id":"6a","question":"Welke patat bestelt meneer Gerritsen?","options":["Patat die hij zelf nog moet snijden.","Dikke patat.","Franse patat."],"answer":"Franse patat."},{"id":"6b","question":"Welke cola bestelt meneer Gerritsen?","options":["Zes dozen grijze blikjes.","Zes dozen zwarte blikjes.","10 dozen grijze blikjes.","10 dozen zwarte blikjes."],"answer":"10 dozen grijze blikjes."},{"id":"6c","question":"Waar moet Hamza de rekening naartoe sturen?","options":["Naar het huisadres.","Naar de snackbar.","Naar het postadres."],"answer":"Naar het postadres."}],"key_vocabulary":["groothandel - wholesale company","bestelling - order","ingesproken - left (on voicemail)","dozen - boxes","patat - fries","frikandellen - frikandel (Dutch snack)","kroketten - croquettes","blikjes - cans","rekening - invoice/bill","postadres - mailing address"],"timestamps":{"start":"00:18:15","end":"00:22:47"}},{"id":7,"title":"Melvin, Enrico en de docent Engels","type":"video","context":"Melvin doet een cursus Engels. Zijn medecursist Enrico praat met de docent.","dialogue":"Docent: Hier, Rico. Je schrijfopdracht.\nEnrico: Oké, dankjewel.\nDocent: Ja, eh, je hebt bijna geen fouten gemaakt met de volgorde van de woorden. Heel goed. Soms maak je nog een foutje met de werkwoorden, maar die hoef je ook nog niet allemaal te kennen. Alleen, eh, ja, niet alle woorden zijn goed geschreven. Kijk, er zitten nog best veel spelfouten in.\nEnrico: Ja, ik zie het. Oh, ik kon ook niet alle woorden vinden in mijn woordenboek.\nDocent: Oké, ehm, misschien kan iemand je brief nog eens doorlezen als hij af is. Heb je dat aan iemand gevraagd?\nEnrico: Ehm, nee.\nDocent: Oké. Nou, je kunt de volgende keer je brief aan een medecursist geven, eh, aan Melvin bijvoorbeeld, of iemand anders. Die kan er dan nog fouten uithalen.\nEnrico: Hm, oké.\nDocent: Ja, en voor Melvin is dat ook een goede extra oefening.\nEnrico: Ja, dat is een goed idee.\nDocent: Goed. Oké, dan zie ik jullie de volgende les weer.\nEnrico: Oké, tot donderdag.\nDocent: Tot donderdag. Tot ziens.","questions":[{"id":"7a","question":"Waarmee heeft Enrico de meeste fouten gemaakt in zijn brief?","options":["Met de volgorde van de woorden.","Met de spelling.","Met de werkwoorden."],"answer":"Met de spelling."},{"id":"7b","question":"Welk advies over brieven schrijven geeft de docent aan Enrico?","options":["Laat je brief controleren door iemand anders.","Gebruik een woordenboek tijdens het schrijven.","Lees je brief nog een keer door als je klaar bent."],"answer":"Laat je brief controleren door iemand anders."}],"key_vocabulary":["schrijfopdracht - writing assignment","volgorde - word order","spelfouten - spelling mistakes","werkwoorden - verbs","woordenboek - dictionary","doorlezen - to proofread/read through","medecursist - fellow student","fouten uithalen - to find/remove errors"],"timestamps":{"start":"00:22:47","end":"00:26:50"}},{"id":8,"title":"Sonja en het voicemailbericht van Zinep","type":"audio","context":"Sonja luistert naar een voicemailbericht van haar vriendin Zinep.","dialogue":"Welkom bij voicemail van Telework. U heeft één nieuw bericht.\n\nHoi, met Zinep. Ik bel even over vanavond. We hadden afgesproken om naar die pizzeria te gaan, maar hij is gesloten. Er is een bedrijfsfeest.\n\nEhm, morgenavond is het restaurant wel open. Kun jij dan toevallig ook, om 7 uur? Ik zal wel reserveren.\n\nEh, oh ja, ik ga morgenavond ook nog met mijn broer Moerat naar de film. Vind je het leuk om na het eten met ons mee te gaan naar de film?\n\nIk zal je — zal ik je thuis komen ophalen? Dan zien we mijn broer later bij de bioscoop.\n\nDus wil je mij even terugbellen? Dank je. Dag.","questions":[{"id":"8a","question":"Waar wil Zinep eten?","options":["Bij Sonja thuis.","In de bioscoop.","In een restaurant."],"answer":"In een restaurant."},{"id":"8b","question":"Hoe laat wil Zinep afspreken?","options":["Vanavond om 6 uur.","Vanavond om 7 uur.","Morgenavond om 6 uur.","Morgenavond om 7 uur."],"answer":"Morgenavond om 7 uur."},{"id":"8c","question":"Wie is Moerat?","options":["Een broer van Zinep.","Een collega van Zinep.","Een vriend van Zinep."],"answer":"Een broer van Zinep."}],"key_vocabulary":["voicemailbericht - voicemail message","afgesproken - agreed/planned","gesloten - closed","bedrijfsfeest - company party","reserveren - to reserve","ophalen - to pick up","bioscoop - cinema","terugbellen - to call back"],"timestamps":{"start":"00:26:50","end":"00:31:42"}},{"id":9,"title":"Paula en de cursus verhalen schrijven","type":"video","context":"Paula zit op een cursus verhalen schrijven. Ze luistert naar haar docent.","dialogue":"Docent: Hallo allemaal!\nCursisten: Hallo!\nDocent: Vandaag bespreek ik de laatste opdracht met jullie. Jullie korte verhaal, dat jullie als huiswerkopdracht hadden gemaakt. We gaan straks samen jullie verhalen lezen.\n\nMaar eerst bespreek ik het natuurproject waar we morgen mee gaan starten. Voor dit project gaan jullie een aantal verhalen schrijven over de natuur. We gaan morgen dan ook echt de natuur in.\n\nAan het einde van de les spreken we af wie morgen wat meeneemt. Ik bedoel een woordenboek ofzo, maar iedereen moet zijn eigen schrijfblok meenemen.\n\nLet op: we spreken morgen om 10 uur in het park af, dus niet op school. Via het park lopen we dan naar de stadsboerderij.\n\nDit project is een goede oefening voor het examen, maar daarover later meer.\n\nGoed, dan ga ik nu over naar het lezen van jullie korte verhalen.","questions":[{"id":"9a","question":"Wat moeten de cursisten voor het natuurproject doen?","options":["Verhalen zoeken.","Verhalen lezen.","Verhalen schrijven."],"answer":"Verhalen schrijven."},{"id":"9b","question":"Waar spreken de cursisten morgen af?","options":["In het park.","Op school.","Bij de boerderij."],"answer":"In het park."}],"key_vocabulary":["verhalen schrijven - to write stories","huiswerkopdracht - homework assignment","natuurproject - nature project","schrijfblok - writing pad/notebook","stadsboerderij - city farm","afspreken - to meet/arrange","meenemen - to bring along"],"timestamps":{"start":"00:31:42","end":"00:35:44"}},{"id":10,"title":"Mila, Carla en de Koningsdag op school","type":"video","context":"De kinderen van Mila en Carla zitten op de basisschool. Mila en Carla praten met de leraar van hun kinderen.","dialogue":"Leraar: Hallo, hallo, welkom!\nMila/Carla: Hallo!\nLeraar: Ja, eh, jullie gaan helpen bij het Koningsdagontbijt, op vrijdag 27 april. Het begint om 8:30. Dan ontbijten we dus met de hele klas op school.\n\nDaarna, om eh, ja, om 9:30 gaan we naar buiten, naar het sportveld. Daarbij helpen al andere ouders.\n\nMila: Oké. Dus de kinderen komen om 8:30. Hoe laat moeten we alles klaarzetten?\nLeraar: Nou, eh, dat duurt wel een half uur, denk ik.\nCarla: Ja, dan zijn wij er om 8 uur.\nLeraar: Goed.\nMila: Oh trouwens, moeten wij ook boodschappen doen voor het ontbijt?\nLeraar: Eh, even kijken. Nee, nee hoor, dat doet de moeder van Giovanni. Die heeft een grote auto.\nCarla: Mooi.\n\nMila: En, ehm, na het ontbijt, wat gaan de kinderen dan doen?\nLeraar: Eh, eerst gaan we dansen op een heel leuk lied. En daarna doen we allerlei spellen. En aan het eind van de dag is er een wedstrijd: dan gaan de kinderen hun fiets versieren, en de mooiste fiets wint een prijs.\n\nLeraar: Het wordt vast een leuke dag!","questions":[{"id":"10a","question":"Wat moeten Mila en Carla op 27 april doen?","options":["Helpen met boodschappen doen.","Helpen bij het ontbijt.","Helpen bij de sportdag."],"answer":"Helpen bij het ontbijt."},{"id":"10b","question":"Hoe laat moeten Mila en Carla op 27 april op school zijn?","options":["Om 8 uur.","Om 8:30."],"answer":"Om 8 uur."},{"id":"10c","question":"Waarmee eindigt de Koningsdag?","options_note":"The SRT file is cut off at this point. The question is visible but the answer options are not fully shown in the subtitles.","question_full":"Waarmee eindigt de Koningsdag?","options":["(cut off in SRT - likely involves: dansen / spellen / fietsen versieren)"],"answer":"Fietsen versieren (fiets versieren wedstrijd)","note":"SRT file ends abruptly; answer inferred from the dialogue content where the last activity mentioned is the bike decorating contest."}],"key_vocabulary":["Koningsdag - King's Day","ontbijt - breakfast","klaarzetten - to set up/prepare","boodschappen doen - to do groceries","sportveld - sports field","versieren - to decorate","wedstrijd - competition/contest","fiets - bicycle"],"timestamps":{"start":"00:35:44","end":"00:42:03"}}];
+
+const contextZh = {
+  1: 'Steven 在街上遇到 Jari，聊到 Danielle 懷孕的好消息。',
+  2: 'Hassan 在網路上看到一家堅果公司的徵人影片。',
+  3: 'Julio 在語言學校聽到一則課程廣播。',
+  4: 'Amina 在社區活動中心，鄰居在討論封路的事。',
+  5: 'Fara 在看新聞：阿姆斯特丹南區醫院水管爆裂。',
+  6: 'Hamza 聽到客戶 Gerrit 在語音信箱留的零食吧訂單。',
+  7: 'Melvin 在英語課上，老師跟 Enrico 討論寫作作業。',
+  8: 'Sonja 聽到朋友 Zinep 的語音留言，要改約吃飯時間。',
+  9: 'Paula 在寫作課上，老師說明明天的自然寫作計畫。',
+  10: '學校老師跟 Mila、Carla 討論國王節活動安排。'
+};
+
+// ── Chinese translations for timed segments ──
+const segmentZh = {
+  1: [
+    '嘿 Jari！嘿 Steven！你好嗎？很好。',
+    '說吧，有什麼好消息！Danielle 懷孕了，我們要有小寶寶了！太棒了。',
+    '恭喜啊！Danielle 懷孕多久了？三個月。好棒，你們的第一個小孩！',
+    '那一定要慶祝一下！對啊，所以我想邀請你這個星期六來我們家吃飯。Danielle 的幾個朋友也會來，我也會邀請 Paul。',
+    '好啊，太好了！超棒的！你能不能之後幫忙做些裝修？有幾面牆要粉刷，還要換新地板。',
+    '當然，沒問題！太好了，那星期六見。到時候見！'
+  ],
+  2: [
+    '你在找工作嗎？想跟好同事一起工作嗎？覺得美味健康的零食也很重要？那你就很適合我們公司！',
+    '我們銷售各種堅果。這些堅果來自世界各地：南美、亞洲、非洲。它們是真正的世界堅果！',
+    '在荷蘭，我們在工廠加工和包裝堅果。然後送往不同的超市。',
+    '我們正在招聘兩名倉庫人員、三名司機，以及五名工廠工人。想來我們這工作嗎？請打電話到辦公室。'
+  ],
+  3: [
+    '新課程資訊。下週新課程即將開始。',
+    '荷蘭語 3 課程快滿了，只剩兩個名額。如果您想上這門課，請在 1 點到 15 號教室。',
+    '荷蘭語 2 我們開了新班，還有足夠名額。您可以在 1 點半到 5 號教室報名。訊息結束。'
+  ],
+  4: [
+    '哎，我們的街道被封了還真不方便。是啊，不過他們重新修路也是好事。',
+    '路上有那麼多坑洞。但還是沒有新的路燈，也沒做新的停車位。',
+    '我覺得很煩，這些麻煩事。好在只是暫時的，下週街道就會重新開放。',
+    '才不是呢！這條街要封到下個月底。什麼？那還要六個星期！太久了吧！'
+  ],
+  5: [
+    '阿姆斯特丹南區的醫院一根水管破裂了。醫院因此受到很大影響。醫院一樓完全被淹了，到處都是水。',
+    '幸好那裡沒有病人。一樓的所有病人都已被轉移到其他地方，現在睡在二樓。據醫院表示，病人沒有處於危險之中。',
+    '水管可能要到星期四才能修好。這比市政府說的要晚。今天早上市政府說只需到星期二。從星期五起整個醫院將重新開放。',
+    '交通也受到水的影響。目前沒有公車開往醫院，因為道路也被水淹了。',
+    '所以也不要搭電車。您最好從南站步行到醫院。'
+  ],
+  6: [
+    '喂，我是 Gerrit，從街角小吃店打來的。我想訂一些東西。我要六箱薯條，不要那種粗的（還要自己切），要那種法式的、細的。',
+    '一百根 frikandel 和兩百個可樂餅。還有三十瓶美乃滋和二十瓶番茄醬。',
+    '還要十箱可樂罐。不要那種黑色的，要灰色的，零卡可樂。訂的東西就送到小吃店。',
+    '但帳單請寄到我的通訊地址，不要像上次寄到我家地址，因為那已經變了。就這樣，謝謝。'
+  ],
+  7: [
+    '這是你的寫作作業，Enrico。好的，謝謝。你在詞序方面幾乎沒犯錯，很好。',
+    '你在動詞方面偶爾還有小錯誤，但那些你現在還不用全部知道。只是，不是所有的字都拼對了，還有不少拼寫錯誤。',
+    '是的，我看到了。我在字典裡也找不到所有的字。也許有人可以幫你的信再讀一遍看看？你有問過別人嗎？',
+    '沒有。好的。下次你可以把信給同學看，比如 Melvin 或其他人，他們可以幫你挑出錯誤。',
+    '好的。對 Melvin 來說那也是很好的額外練習。是個好主意。好，那下次課見。'
+  ],
+  8: [
+    '歡迎來到 Teleworks 語音信箱。您有一則新訊息。嗨，我是 Zinep，我打來說今晚的事。',
+    '我們本來約好去那家披薩店，但它關門了，有公司聚會。',
+    '明天晚上餐廳會開。你明天晚上七點有空嗎？我來訂位。',
+    '明天晚上我還要跟我弟弟 Moerat 去看電影。你想不想吃完飯跟我們一起去看電影？我來你家接你。',
+    '我們到電影院再跟我弟弟碰面。所以你能回電給我嗎？謝謝，拜拜。'
+  ],
+  9: [
+    '大家好！今天我要跟你們討論上次的作業，就是你們的短篇故事，那是你們的回家作業。',
+    '我們等下會一起讀你們的故事。但首先我要介紹明天要開始的自然計畫。這個計畫要你們寫幾篇關於自然的故事。',
+    '明天我們真的要走進大自然。課堂結束前我們會分配誰帶什麼。我指的是字典之類的，但每個人都要帶自己的筆記本。',
+    '注意！明天早上十點我們在公園集合，不是在學校。我們會從公園走到城市農場。這個計畫也是考試的好練習，但這個之後再說。好了，現在讓我們來讀你們的短篇故事。'
+  ],
+  10: [
+    '你們要幫忙準備國王節早餐，在四月二十七日星期五。八點半開始，我們全班一起在學校吃早餐。',
+    '之後九點半我們去外面的運動場。那邊已經有其他家長幫忙了。好的，所以小朋友八點半到。',
+    '我們要提前多久準備好？大概要半小時吧。那我們八點到。好。',
+    '我們還需要去買早餐的東西嗎？不用，Giovanni 的媽媽會去買，她有大車。那我們吃完早餐之後小朋友做什麼？',
+    '首先我們會跳一首很棒的歌的舞。然後做各種遊戲。最後會有比賽：小朋友裝飾自己的腳踏車，最漂亮的腳踏車會得獎。一定會是很棒的一天！'
+  ]
+};
+
+// ── Chinese translations for non-timed dialogue lines ──
+const dialogueZh = {
+  1: {
+    'Hey Jari!': '嘿 Jari！',
+    'Hey Steven! Hoe gaat het?': '嘿 Steven！你好嗎？',
+    'Heel goed. Vertel, iets te vieren!': '很好。說吧，有什麼值得慶祝的！',
+    'Dani is zwanger. We krijgen een kindje!': 'Dani 懷孕了。我們要有小寶寶了！',
+    'Wat leuk! Gefeliciteerd, joh! Hoe lang is Dani al zwanger?': '太棒了！恭喜啊！Dani 懷孕多久了？',
+    '3 maanden.': '三個月。',
+    'Leuk! Jullie eerste kindje! Dat moeten we vieren!': '好棒！你們的第一個小孩！一定要慶祝！',
+    'Ja, daarom wilde ik je uitnodigen om komende zaterdag bij ons te komen eten. Een paar vriendinnen van Danielle komen ook, en ik nodig Paul ook uit.': '對，所以我想邀請你這個星期六來我們家吃飯。Danielle 的幾個朋友也會來，我也會邀請 Paul。',
+    'Ja, leuk! En hartstikke gezellig, zeg!': '好啊！超讚的！',
+    'Kan jij helpen klussen de aankomende tijd? Er moeten een aantal muren geschilderd worden en er moet ook een nieuwe vloer komen.': '你接下來能幫忙裝修嗎？有幾面牆要粉刷，還要換新地板。',
+    'Tuurlijk, geen probleem!': '當然，沒問題！',
+    'Top! Dan zie ik je zaterdag.': '太好了！那星期六見。',
+    'Tot dan!': '到時候見！'
+  }
+};
+
+const audioOriginal = {
+  1: 'audio/scenario_01_steven_jari_original.mp3',
+  2: 'audio/scenario_02_hassan_noten_original.mp3',
+  3: 'audio/scenario_03_julio_cursus_original.mp3',
+  4: 'audio/scenario_04_amina_straat_original.mp3',
+  5: 'audio/scenario_05_fara_ziekenhuis_original.mp3',
+  6: 'audio/scenario_06_hamza_snackbar_original.mp3',
+  7: 'audio/scenario_07_melvin_enrico_original.mp3',
+  8: 'audio/scenario_08_sonja_zinep_original.mp3',
+  9: 'audio/scenario_09_paula_verhalen_original.mp3',
+  10: 'audio/scenario_10_koningsdag_original.mp3'
+};
+const audioTTS = {
+  1: 'audio/scenario_01_steven_jari.mp3',
+  2: 'audio/scenario_02_hassan_noten.mp3',
+  3: 'audio/scenario_03_julio_cursus.mp3',
+  4: 'audio/scenario_04_amina_straat.mp3',
+  5: 'audio/scenario_05_fara_ziekenhuis.mp3',
+  6: 'audio/scenario_06_hamza_snackbar.mp3',
+  7: 'audio/scenario_07_melvin_enrico.mp3',
+  8: 'audio/scenario_08_sonja_zinep.mp3',
+  9: 'audio/scenario_09_paula_verhalen.mp3',
+  10: 'audio/scenario_10_koningsdag.mp3'
+};
+// Relative seconds from the PDF timeline. The original files include intro,
+// questions, answer options, and repeats; these windows keep only the first dialogue.
+const originalDialogueClips = {
+  1: { start: 23, end: 74 },
+  2: { start: 27, end: 82 },
+  3: { start: 37, end: 76 },
+  4: { start: 25, end: 74 },
+  5: { start: 6, end: 62 },
+  6: { start: 26, end: 73 },
+  7: { start: 7, end: 88 },
+  8: { start: 23, end: 83 },
+  9: { start: 45, end: 127 },
+  10: { start: 30, end: 123 }
+};
+const originalTimedSegments = {
+  1: [
+    { start: 0, end: 5, text: 'Hey Jari. Hey Steven. Hoe gaat het? Heel goed.' },
+    { start: 5, end: 10, text: 'Vertel, iets te vieren? Danielle is zwanger. We krijgen een kindje. Wat leuk.' },
+    { start: 10, end: 17, text: 'Gefeliciteerd joh. Hoe lang is Danielle al zwanger? Drie maanden. Leuk, jullie eerste kindje.' },
+    { start: 17, end: 28, text: 'Dat moeten we vieren. Ja, daarom wilde ik je uitnodigen om komende zaterdag bij ons te komen eten. Een paar vriendinnen van Danielle komen ook. En ik nodig Paul ook uit.' },
+    { start: 28, end: 40, text: 'Ja, leuk. En hartstikke gezellig. Zeg, kan jij helpen klussen de aankomende tijd? Er moeten een aantal muren geschilderd worden en er moet ook een nieuwe vloer komen.' },
+    { start: 40, end: 51, text: 'Tuurlijk, geen probleem. Top, dan zie ik je zaterdag. Tot dan.' }
+  ],
+  2: [
+    { start: 0, end: 14, text: "Zoek jij werk? Wil je met leuke collega's werken? Vind je lekkere en gezonde snacks ook belangrijk? Dan pas jij precies bij ons bedrijf." },
+    { start: 14, end: 27, text: 'Wij verkopen allerlei soorten noten. Die noten komen uit veel verschillende landen over de hele wereld: Zuid-Amerika, Azie, Afrika. Het zijn echte wereldnootjes.' },
+    { start: 27, end: 41, text: 'In Nederland verwerken en verpakken we de nootjes in de fabriek. Daarna gaan ze naar verschillende supermarkten.' },
+    { start: 41, end: 55, text: 'We zoeken twee mensen voor in het magazijn, drie chauffeurs en vijf mensen die in de fabriek willen werken. Wil jij bij ons komen werken? Bel dan naar kantoor.' }
+  ],
+  3: [
+    { start: 0, end: 11, text: 'Informatie over nieuwe cursussen. Volgende week starten de nieuwe cursussen.' },
+    { start: 11, end: 27, text: 'De cursus Nederlands 3 zit bijna vol. Er zijn nog twee plaatsen. Komt u om 1 uur naar lokaal 15 als u deze cursus wilt volgen.' },
+    { start: 27, end: 39, text: 'Voor Nederlands 2 maken we een nieuwe groep. Daar zijn nog voldoende plaatsen. U kunt zich hiervoor inschrijven om half 2 in lokaal 5. Einde bericht.' }
+  ],
+  4: [
+    { start: 0, end: 13, text: 'Nou, het is wel onhandig dat onze straat is afgesloten. Ja, dat wel. Maar ja, het is wel goed dat ze de weg weer helemaal mooi maken.' },
+    { start: 13, end: 25, text: 'Er zaten zoveel gaten in. Maar er komt nog steeds geen nieuwe verlichting. En ook, ze maken niet eens nieuwe parkeerplaatsen.' },
+    { start: 25, end: 37, text: 'Ik vind het maar niks, al dat gedoe. Gelukkig is het maar tijdelijk. Volgende week gaat de straat weer open.' },
+    { start: 37, end: 49, text: 'Nee joh, die straat blijft dicht tot eind volgende maand. He? Dat duurt nog zes weken. Dat is wel lang zeg.' }
+  ],
+  5: [
+    { start: 0, end: 15, text: 'In het ziekenhuis in Amsterdam-Zuid is een waterleiding kapot gegaan. Het ziekenhuis heeft daar veel last van. De begane grond van het ziekenhuis is helemaal overstroomd. Alles staat onder water.' },
+    { start: 15, end: 31, text: 'Gelukkig lagen er geen patienten. Alle patienten op de eerste verdieping zijn wel naar een andere plek gebracht. Zij slapen nu op de tweede verdieping. Volgens het ziekenhuis zijn de patienten niet in gevaar geweest.' },
+    { start: 31, end: 46, text: 'De waterleiding is waarschijnlijk pas donderdag gemaakt. Dat is later dan de gemeente zei. Vanmorgen zei de gemeente dat het maar tot dinsdag zou duren. Vanaf vrijdag is het hele ziekenhuis weer open.' },
+    { start: 46, end: 53, text: 'Ook het verkeer heeft last van het water. Er rijden voorlopig geen bussen naar het ziekenhuis. Dat komt doordat ook de weg onder water staat.' },
+    { start: 53, end: 56, text: 'Kom dus ook niet met de tram. U kunt het beste vanaf treinstation Zuid naar het ziekenhuis lopen.' }
+  ],
+  6: [
+    { start: 0, end: 12, text: 'Ja, Gerrits hier van Snackbar de Hoek. Ik wil even wat bestellen. Ik wil graag zes dozen patat. Niet van die dikke, die moet ik zelf dan nog snijden, maar van die Franse zeg maar, die dunne.' },
+    { start: 12, end: 27, text: 'Een honderd frikandellen en tweehonderd kroketten. En even kijken, ook dertig flessen mayonaise en twintig ketchup.' },
+    { start: 27, end: 42, text: 'En graag tien dozen colablikjes. Maar dan niet van die zwarte, maar die grijze Cola Light. En ja, bestelling gewoon naar de snackbar sturen.' },
+    { start: 42, end: 47, text: 'Maar de rekening wel naar mijn postadres sturen graag. Niet zoals de vorige keer naar mijn huisadres, want dat is veranderd. Dat was het. Bedankt.' }
+  ],
+  7: [
+    { start: 0, end: 18, text: 'Hier Enrico, je schrijfopdracht. Oke, dank je wel. Ja, je hebt bijna geen fouten gemaakt met de volgorde van de woorden. Heel goed.' },
+    { start: 18, end: 37, text: 'Soms maak je nog een foutje met de werkwoorden, maar die hoef je ook nog niet allemaal te kennen. Alleen, niet alle woorden zijn goed geschreven. Er zitten nog best veel spelfouten in.' },
+    { start: 37, end: 55, text: 'Ja, ik zie het. Ik kon ook niet alle woorden vinden in mijn woordenboek. Misschien kan iemand je brief nog eens doorlezen als hij af is. Heb je dat aan iemand gevraagd?' },
+    { start: 55, end: 71, text: 'Nee. Oke. Je kunt de volgende keer je brief aan een medecursist geven, aan Melvin bijvoorbeeld, of iemand anders. Die kan er dan nog fouten uithalen.' },
+    { start: 71, end: 81, text: 'Oke. Ja, en voor Melvin is dat ook een goede extra oefening. Ja, dat is een goed idee. Goed, dan zie ik jullie de volgende les weer.' }
+  ],
+  8: [
+    { start: 0, end: 13, text: 'Welkom bij voicemail van Teleworks. U heeft een nieuw bericht. Hoi, met Zinep. Ik bel even over vanavond.' },
+    { start: 13, end: 26, text: 'We hadden afgesproken om naar die pizzeria te gaan, maar hij is gesloten. Er is een bedrijfsfeest.' },
+    { start: 26, end: 38, text: 'Morgenavond is het restaurant wel open. Kun jij dan toevallig ook om zeven uur? Ik zal wel reserveren.' },
+    { start: 38, end: 50, text: 'Ik ga morgenavond ook nog met mijn broer Moerat naar de film. Vind je het leuk om na het eten met ons mee te gaan naar de film? Ik zal je thuis komen ophalen.' },
+    { start: 50, end: 60, text: 'Dan zien we mijn broer later bij de bioscoop. Dus wil je mij even terugbellen? Dank je. Dag.' }
+  ],
+  9: [
+    { start: 0, end: 20, text: 'Hallo allemaal. Hallo. Vandaag bespreek ik de laatste opdracht met jullie. Jullie korte verhaal dat jullie als huiswerkopdracht hadden gemaakt.' },
+    { start: 20, end: 45, text: 'We gaan straks samen jullie verhalen lezen, maar eerst bespreek ik het natuurproject waar we morgen mee gaan starten. Voor dit project gaan jullie een aantal verhalen schrijven over de natuur.' },
+    { start: 45, end: 64, text: 'We gaan morgen dan ook echt de natuur in. Aan het einde van de les spreken we af wie morgen wat meeneemt. Ik bedoel een woordenboek of zo, maar iedereen moet zijn eigen schrijfblok meenemen.' },
+    { start: 64, end: 82, text: 'Let op! We spreken morgen om tien uur in het park af, dus niet op school. Via het park lopen we dan naar de stadsboerderij. Dit project is een goede oefening voor het examen, maar daarover later meer. Goed, dan ga ik nu over naar het lezen van jullie korte verhalen.' }
+  ],
+  10: [
+    { start: 0, end: 16, text: 'Hallo. Welkom. Ja, jullie gaan helpen bij het Koningsdagontbijt op vrijdag 27 april. Het begint om half negen. Dan ontbijten we dus met de hele klas op school.' },
+    { start: 16, end: 32, text: 'Daarna, om half tien, gaan we naar buiten, naar het sportveld. Daarbij helpen al andere ouders. Oke. Dus de kinderen komen om half negen.' },
+    { start: 32, end: 42, text: 'Hoe laat moeten we alles klaarzetten? Nou, dat duurt wel een half uur, denk ik. Ja, dan zijn wij er om acht uur. Goed.' },
+    { start: 42, end: 63, text: 'Moeten wij ook boodschappen doen voor het ontbijt? Nee hoor, dat doet de moeder van Giovanni. Die heeft een grote auto. Mooi. En na het ontbijt, wat gaan de kinderen dan doen?' },
+    { start: 63, end: 93, text: 'Eerst gaan we dansen op een heel leuk lied. En daarna doen we allerlei spellen. En aan het eind van de dag is er een wedstrijd. Dan gaan de kinderen hun fiets versieren. En de mooiste fiets wint een prijs. Het wordt vast een leuke dag.' }
+  ]
+};
+let useOriginal = true;
+
+// ── State ──
+let currentScenario = null;
+let pointA = null;
+let pointB = null;
+let loopEnabled = false;
+let loopCount = 0;
+let syncEnabled = true;
+let lineTimings = [];
+let activeLineIndex = null;
+let clipStart = 0;
+let clipEnd = null;
+const audio = document.getElementById('audio');
+
+// ── Init ──
+function init() {
+  const list = document.getElementById('scenario-list');
+  scenarios.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'scenario-btn';
+    btn.id = `s-btn-${s.id}`;
+    btn.innerHTML = `<div><span class="num">${s.id}.</span> ${s.title}</div><div class="type">${s.type === 'video' ? '🎬' : '🔊'} ${s.questions.length} 題</div>`;
+    btn.onclick = () => loadScenario(s.id);
+    list.appendChild(btn);
+  });
+}
+
+function loadScenario(id) {
+  const s = scenarios.find(x => x.id === id);
+  if (!s) return;
+  currentScenario = s;
+
+  // Update buttons
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`s-btn-${id}`).classList.add('active');
+
+  // Show player
+  document.getElementById('player-section').style.display = 'block';
+
+  // Context
+  document.getElementById('scenario-title').textContent = `${s.id}. ${s.title}`;
+  document.getElementById('scenario-context').textContent = s.context;
+  document.getElementById('scenario-context-zh').textContent = contextZh[s.id] || '';
+
+  // Audio
+  audio.src = useOriginal ? audioOriginal[id] : audioTTS[id];
+  audio.playbackRate = parseFloat(document.getElementById('speed-slider').value);
+  audio.load();
+  setPlayButton(false);
+  clearAB();
+
+  // Dialogue
+  renderDialogue(s);
+
+  // Quiz
+  renderQuiz(s);
+
+  // Vocab
+  renderVocab(s);
+
+  // Reset to dialogue tab
+  switchTab('dialogue');
+
+  // Overall progress
+  renderOverallProgress();
+
+  // Scroll to player
+  document.getElementById('player-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Mode state ──
+let showZh = false;
+let dictationMode = false;
+
+// ── Dialogue ──
+function renderDialogue(s) {
+  const box = document.getElementById('dialogue-box');
+  const zhArr = segmentZh[s.id] || [];
+  const timedSegments = useOriginal ? originalTimedSegments[s.id] : null;
+  if (timedSegments) {
+    box.innerHTML = timedSegments.map((segment, i) => {
+      const zh = zhArr[i] || '';
+      return `<div class="dialogue-line" data-idx="${i}" onclick="jumpToLine(${i})">
+        <span class="line-text">${escapeHtml(segment.text)}${zh ? `<div class="line-zh">${escapeHtml(zh)}</div>` : ''}</span>
+        <button class="line-repeat-btn" onclick="event.stopPropagation();loopLine(${i})" title="重複這句">🔁</button>
+      </div>`;
+    }).join('');
+    applyModes();
+    return;
+  }
+
+  const lines = s.dialogue.split('\n').filter(l => l.trim());
+  const dlgZh = dialogueZh[s.id] || {};
+  box.innerHTML = lines.map((line, i) => {
+    const colonIdx = line.indexOf(':');
+    const spokenText = colonIdx > 0 && colonIdx < 20 ? line.substring(colonIdx + 1).trim() : line;
+    const zh = dlgZh[spokenText] || zhArr[i] || '';
+    if (colonIdx > 0 && colonIdx < 20) {
+      const speaker = line.substring(0, colonIdx);
+      const text = line.substring(colonIdx + 1).trim();
+      return `<div class="dialogue-line" data-idx="${i}" onclick="jumpToLine(${i})">
+        <span class="line-text"><span class="speaker">${speaker}:</span> ${text}${zh ? `<div class="line-zh">${escapeHtml(zh)}</div>` : ''}</span>
+        <button class="line-repeat-btn" onclick="event.stopPropagation();loopLine(${i})" title="重複這句">🔁</button>
+      </div>`;
+    }
+    return `<div class="dialogue-line" data-idx="${i}" onclick="jumpToLine(${i})">
+      <span class="line-text">${line}${zh ? `<div class="line-zh">${escapeHtml(zh)}</div>` : ''}</span>
+      <button class="line-repeat-btn" onclick="event.stopPropagation();loopLine(${i})" title="重複這句">🔁</button>
+    </div>`;
+  }).join('');
+  applyModes();
+}
+
+function applyModes() {
+  const box = document.getElementById('dialogue-box');
+  box.classList.toggle('show-zh', showZh);
+  box.classList.toggle('dictation-mode', dictationMode);
+}
+
+function toggleZh() {
+  showZh = !showZh;
+  document.getElementById('zh-toggle').classList.toggle('active', showZh);
+  applyModes();
+}
+
+function toggleDictation() {
+  dictationMode = !dictationMode;
+  document.getElementById('dictation-toggle').classList.toggle('active', dictationMode);
+  // Remove all revealed states
+  document.querySelectorAll('.dialogue-line.revealed').forEach(l => l.classList.remove('revealed'));
+  applyModes();
+}
+
+function prevSentence() {
+  if (!lineTimings.length) return;
+  const idx = activeLineIndex !== null ? Math.max(0, activeLineIndex - 1) : 0;
+  jumpToLine(idx);
+}
+
+function nextSentence() {
+  if (!lineTimings.length) return;
+  const idx = activeLineIndex !== null ? Math.min(lineTimings.length - 1, activeLineIndex + 1) : 0;
+  jumpToLine(idx);
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function highlightLine(el) {
+  const idx = parseInt(el.dataset.idx, 10);
+  jumpToLine(idx);
+}
+
+function jumpToLine(idx) {
+  setActiveDialogueLine(idx);
+  // In dictation mode, reveal on click
+  if (dictationMode) {
+    const lines = document.querySelectorAll('.dialogue-line');
+    if (lines[idx]) lines[idx].classList.add('revealed');
+  }
+  if (lineTimings[idx] && hasEffectiveDuration()) {
+    setEffectiveCurrentTime(lineTimings[idx].start);
+    updateProgressUI();
+    if (audio.paused) {
+      audio.play().then(() => setPlayButton(true)).catch(() => {});
+    }
+  }
+}
+
+function loopLine(idx) {
+  if (!lineTimings[idx]) return;
+  pointA = lineTimings[idx].start;
+  pointB = lineTimings[idx].end;
+  loopEnabled = true;
+  loopCount = 0;
+  document.getElementById('loop-btn').classList.add('active');
+  document.getElementById('set-a-btn').classList.add('active');
+  document.getElementById('set-b-btn').classList.add('active');
+  syncABLabels();
+  setEffectiveCurrentTime(pointA);
+  updateProgressUI();
+  audio.play().then(() => setPlayButton(true)).catch(() => {});
+  setActiveDialogueLine(idx);
+}
+
+// ── Quiz ──
+function renderQuiz(s) {
+  const box = document.getElementById('quiz-box');
+  const scoreBar = document.getElementById('score-bar');
+  scoreBar.style.display = 'none';
+  let answered = 0;
+  let correct = 0;
+
+  box.innerHTML = s.questions.map((q, qi) => {
+    const opts = (q.options || []).map((opt, oi) => {
+      if (typeof opt !== 'string' || opt.startsWith('(cut off')) return '';
+      const letter = String.fromCharCode(65 + oi);
+      return `<button class="option" data-q="${qi}" data-correct="${opt === q.answer}" onclick="checkAnswer(this, ${qi})">${letter}. ${opt}</button>`;
+    }).join('');
+    return `<div class="question" id="q-${qi}"><h4>❓ ${q.question}</h4>${opts}</div>`;
+  }).join('');
+
+  window._quizState = { total: s.questions.length, answered: 0, correct: 0 };
+}
+
+function checkAnswer(btn, qi) {
+  const q = document.getElementById(`q-${qi}`);
+  const options = q.querySelectorAll('.option');
+  options.forEach(o => {
+    o.classList.add('disabled');
+    if (o.dataset.correct === 'true') o.classList.add('correct');
+  });
+  if (btn.dataset.correct !== 'true') btn.classList.add('wrong');
+
+  const state = window._quizState;
+  state.answered++;
+  if (btn.dataset.correct === 'true') state.correct++;
+
+  if (state.answered === state.total) {
+    const pct = Math.round(state.correct / state.total * 100);
+    const bar = document.getElementById('score-bar');
+    bar.textContent = `🏆 ${state.correct}/${state.total} 正確 (${pct}%)`;
+    bar.style.display = 'block';
+    bar.style.color = pct >= 70 ? 'var(--green)' : 'var(--orange)';
+    if (currentScenario) saveQuizScore(currentScenario.id, state.correct, state.total);
+  }
+}
+
+// ── Vocab ──
+function renderVocab(s) {
+  const box = document.getElementById('vocab-box');
+  box.innerHTML = s.key_vocabulary.map(v => {
+    const parts = v.split(' - ');
+    const nl = parts[0].trim();
+    const en = parts.slice(1).join(' - ').trim();
+    return `<div class="vocab-item"><span class="vocab-nl">${nl}</span><span class="vocab-en">${en}</span></div>`;
+  }).join('');
+}
+
+// ── Tabs ──
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.tab[onclick*="${tab}"]`).classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+}
+
+// ── Audio Controls ──
+function togglePlay() {
+  if (audio.paused) {
+    audio.play()
+      .then(() => setPlayButton(true))
+      .catch(() => setPlayButton(false));
+  } else {
+    audio.pause();
+    setPlayButton(false);
+  }
+}
+
+function setPlayButton(isPlaying) {
+  document.getElementById('play-btn').textContent = isPlaying ? '⏸' : '▶';
+}
+
+function setA() {
+  pointA = getEffectiveCurrentTime();
+  document.getElementById('a-time').textContent = formatTime(pointA);
+  updateMarkers();
+  document.getElementById('set-a-btn').classList.add('active');
+}
+
+function setB() {
+  pointB = getEffectiveCurrentTime();
+  document.getElementById('b-time').textContent = formatTime(pointB);
+  updateMarkers();
+  document.getElementById('set-b-btn').classList.add('active');
+  // Auto-enable loop
+  if (pointA !== null && !loopEnabled) toggleLoop();
+}
+
+function toggleLoop() {
+  loopEnabled = !loopEnabled;
+  document.getElementById('loop-btn').classList.toggle('active', loopEnabled);
+}
+
+function clearAB() {
+  pointA = null;
+  pointB = null;
+  loopEnabled = false;
+  loopCount = 0;
+  document.getElementById('a-time').textContent = '—';
+  document.getElementById('b-time').textContent = '—';
+  document.getElementById('loop-count').textContent = '0';
+  document.getElementById('a-marker').style.display = 'none';
+  document.getElementById('b-marker').style.display = 'none';
+  document.getElementById('ab-region').style.display = 'none';
+  document.getElementById('set-a-btn').classList.remove('active');
+  document.getElementById('set-b-btn').classList.remove('active');
+  document.getElementById('loop-btn').classList.remove('active');
+}
+
+function skipBack() {
+  setEffectiveCurrentTime(getEffectiveCurrentTime() - 3);
+}
+
+function toggleSource() {
+  const oldDuration = hasEffectiveDuration() ? getEffectiveDuration() : null;
+  const progressRatio = oldDuration ? getEffectiveCurrentTime() / oldDuration : 0;
+  const pointARatio = oldDuration && pointA !== null ? pointA / oldDuration : null;
+  const pointBRatio = oldDuration && pointB !== null ? pointB / oldDuration : null;
+  const wasPlaying = !audio.paused;
+
+  useOriginal = !useOriginal;
+  const btn = document.getElementById('source-btn');
+  btn.textContent = useOriginal ? '🎤 第一遍對話' : '🤖 TTS';
+  btn.classList.toggle('active', useOriginal);
+  if (currentScenario) {
+    audio.pause();
+    renderDialogue(currentScenario);
+    audio.src = useOriginal ? audioOriginal[currentScenario.id] : audioTTS[currentScenario.id];
+    audio.playbackRate = parseFloat(document.getElementById('speed-slider').value);
+    audio.addEventListener('loadedmetadata', function onLoad() {
+      updateClipWindow();
+      const newDuration = hasEffectiveDuration() ? getEffectiveDuration() : 0;
+      setEffectiveCurrentTime(progressRatio * newDuration);
+      if (pointARatio !== null) pointA = pointARatio * newDuration;
+      if (pointBRatio !== null) pointB = pointBRatio * newDuration;
+      syncABLabels();
+      buildLineTimings();
+      updateProgressUI();
+      if (wasPlaying) {
+        audio.play()
+          .then(() => setPlayButton(true))
+          .catch(() => setPlayButton(false));
+      } else {
+        setPlayButton(false);
+      }
+      audio.removeEventListener('loadedmetadata', onLoad);
+    });
+    audio.load();
+  }
+}
+
+function toggleSync() {
+  syncEnabled = !syncEnabled;
+  const btn = document.getElementById('sync-btn');
+  btn.classList.toggle('active', syncEnabled);
+  btn.textContent = syncEnabled ? '📝 同步' : '📝 手動';
+  if (syncEnabled) {
+    updateSyncedLine();
+  }
+}
+
+function changeSpeed(val) {
+  audio.playbackRate = parseFloat(val);
+  document.getElementById('speed-label').textContent = `${parseFloat(val).toFixed(2)}x`;
+}
+
+function updateMarkers() {
+  const dur = getEffectiveDuration() || 1;
+  if (pointA !== null) {
+    const m = document.getElementById('a-marker');
+    m.style.left = `${(pointA / dur) * 100}%`;
+    m.style.display = 'block';
+  }
+  if (pointB !== null) {
+    const m = document.getElementById('b-marker');
+    m.style.left = `${(pointB / dur) * 100}%`;
+    m.style.display = 'block';
+  }
+  if (pointA !== null && pointB !== null) {
+    const a = Math.min(pointA, pointB);
+    const b = Math.max(pointA, pointB);
+    const region = document.getElementById('ab-region');
+    region.style.left = `${(a / dur) * 100}%`;
+    region.style.width = `${((b - a) / dur) * 100}%`;
+    region.style.display = 'block';
+  }
+}
+
+function syncABLabels() {
+  document.getElementById('a-time').textContent = pointA !== null ? formatTime(pointA) : '—';
+  document.getElementById('b-time').textContent = pointB !== null ? formatTime(pointB) : '—';
+  updateMarkers();
+}
+
+function hasAudioDuration() {
+  return Number.isFinite(audio.duration) && audio.duration > 0;
+}
+
+function updateClipWindow() {
+  if (!hasAudioDuration()) {
+    clipStart = 0;
+    clipEnd = null;
+    return;
+  }
+
+  const originalClip = currentScenario ? originalDialogueClips[currentScenario.id] : null;
+  clipStart = useOriginal && originalClip ? originalClip.start : 0;
+  clipEnd = useOriginal && originalClip ? originalClip.end : audio.duration;
+  clipStart = Math.min(Math.max(0, clipStart), audio.duration);
+  clipEnd = Math.min(Math.max(clipStart, clipEnd), audio.duration);
+  if (audio.currentTime < clipStart || audio.currentTime > clipEnd) {
+    audio.currentTime = clipStart;
+  }
+}
+
+function getEffectiveDuration() {
+  if (!hasAudioDuration()) return 0;
+  const end = clipEnd ?? audio.duration;
+  return Math.max(0, end - clipStart);
+}
+
+function hasEffectiveDuration() {
+  return getEffectiveDuration() > 0;
+}
+
+function getEffectiveCurrentTime() {
+  if (!hasAudioDuration()) return 0;
+  return Math.min(Math.max(0, audio.currentTime - clipStart), getEffectiveDuration());
+}
+
+function setEffectiveCurrentTime(time) {
+  const dur = getEffectiveDuration();
+  const nextTime = Math.min(Math.max(0, time), dur);
+  audio.currentTime = clipStart + nextTime;
+}
+
+function updateProgressUI() {
+  const dur = hasEffectiveDuration() ? getEffectiveDuration() : 0;
+  const currentTime = getEffectiveCurrentTime();
+  const pct = dur ? (currentTime / dur) * 100 : 0;
+  document.getElementById('progress-bar').style.width = `${pct}%`;
+  document.getElementById('time-display').textContent = `${formatTime(currentTime)} / ${formatTime(dur)}`;
+  updateSyncedLine();
+}
+
+function buildLineTimings() {
+  if (!currentScenario || !hasEffectiveDuration()) {
+    lineTimings = [];
+    activeLineIndex = null;
+    renderSegmentMarkers();
+    return;
+  }
+
+  const timedSegments = useOriginal ? originalTimedSegments[currentScenario.id] : null;
+  if (timedSegments) {
+    const dur = getEffectiveDuration();
+    lineTimings = timedSegments.map(segment => ({
+      start: Math.min(Math.max(0, segment.start), dur),
+      end: Math.min(Math.max(segment.start + 0.1, segment.end), dur)
+    }));
+    activeLineIndex = null;
+    renderSegmentMarkers();
+    updateSyncedLine();
+    return;
+  }
+
+  const lines = currentScenario.dialogue.split('\n').filter(l => l.trim());
+  const weights = lines.map(line => {
+    const spokenText = line.replace(/^[^:]{1,20}:\s*/, '').trim();
+    return Math.max(16, spokenText.length);
+  });
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+  let cursor = 0;
+
+  lineTimings = weights.map(weight => {
+    const start = cursor;
+    const end = cursor + (weight / totalWeight) * getEffectiveDuration();
+    cursor = end;
+    return { start, end };
+  });
+  activeLineIndex = null;
+  renderSegmentMarkers();
+  updateSyncedLine();
+}
+
+function renderSegmentMarkers() {
+  // Remove existing markers
+  document.querySelectorAll('.segment-marker').forEach(m => m.remove());
+  if (!lineTimings.length || !hasEffectiveDuration()) return;
+  const container = document.getElementById('progress-container');
+  const dur = getEffectiveDuration();
+  // Skip first marker (at 0%)
+  lineTimings.slice(1).forEach(t => {
+    const marker = document.createElement('div');
+    marker.className = 'segment-marker';
+    marker.style.left = `${(t.start / dur) * 100}%`;
+    container.appendChild(marker);
+  });
+}
+
+function updateSyncedLine() {
+  if (!syncEnabled || !lineTimings.length) return;
+  const currentTime = getEffectiveCurrentTime();
+  const idx = lineTimings.findIndex((range, i) =>
+    currentTime >= range.start &&
+    (currentTime < range.end || i === lineTimings.length - 1)
+  );
+  if (idx !== -1 && idx !== activeLineIndex) {
+    setActiveDialogueLine(idx);
+  }
+}
+
+function setActiveDialogueLine(idx) {
+  const lines = document.querySelectorAll('.dialogue-line');
+  lines.forEach(l => l.classList.remove('highlight'));
+  const line = lines[idx];
+  if (!line) return;
+  line.classList.add('highlight');
+  activeLineIndex = idx;
+  // Auto-scroll into view
+  const box = document.getElementById('dialogue-box');
+  const boxRect = box.getBoundingClientRect();
+  const lineRect = line.getBoundingClientRect();
+  if (lineRect.top < boxRect.top || lineRect.bottom > boxRect.bottom) {
+    line.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// ── Progress bar click ──
+document.getElementById('progress-container').addEventListener('click', function(e) {
+  if (!hasEffectiveDuration()) return;
+  const rect = this.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  setEffectiveCurrentTime(pct * getEffectiveDuration());
+  updateProgressUI();
+});
+
+// ── Audio events ──
+audio.addEventListener('timeupdate', function() {
+  updateProgressUI();
+  const effectiveTime = getEffectiveCurrentTime();
+  const effectiveDuration = getEffectiveDuration();
+
+  // A-B loop
+  if (loopEnabled && pointA !== null && pointB !== null) {
+    const a = Math.min(pointA, pointB);
+    const b = Math.max(pointA, pointB);
+    if (effectiveTime >= b) {
+      setEffectiveCurrentTime(a);
+      loopCount++;
+      document.getElementById('loop-count').textContent = loopCount;
+      updateProgressUI();
+    }
+  }
+
+  if (!loopEnabled && effectiveDuration && effectiveTime >= effectiveDuration - 0.05) {
+    audio.pause();
+    setEffectiveCurrentTime(effectiveDuration);
+    setPlayButton(false);
+    updateProgressUI();
+  }
+});
+
+audio.addEventListener('ended', function() {
+  setPlayButton(false);
+});
+
+audio.addEventListener('loadedmetadata', function() {
+  updateClipWindow();
+  buildLineTimings();
+  updateMarkers();
+  updateProgressUI();
+});
+
+// ── Echo Method ──
+let echoState = { active: false, lineIdx: 0, phase: 'idle', timer: null, audioForEcho: null };
+
+function openEcho() {
+  if (!currentScenario || !lineTimings.length) return;
+  echoState.active = true;
+  echoState.lineIdx = activeLineIndex !== null ? activeLineIndex : 0;
+  echoState.phase = 'idle';
+  document.getElementById('echo-overlay').classList.add('active');
+  audio.pause();
+  setPlayButton(false);
+  updateEchoUI();
+  // Settings listeners
+  document.getElementById('echo-pause').oninput = function() {
+    document.getElementById('echo-pause-label').textContent = this.value + 's';
+  };
+  document.getElementById('echo-repeat').oninput = function() {
+    document.getElementById('echo-repeat-label').textContent = this.value + 's';
+  };
+}
+
+function closeEcho() {
+  echoState.active = false;
+  echoState.phase = 'idle';
+  if (echoState.timer) { clearTimeout(echoState.timer); echoState.timer = null; }
+  audio.pause();
+  document.getElementById('echo-overlay').classList.remove('active');
+}
+
+function updateEchoUI() {
+  const total = lineTimings.length;
+  const idx = echoState.lineIdx;
+  document.getElementById('echo-counter').textContent = `第 ${idx + 1} / ${total} 句`;
+
+  const timedSegments = useOriginal ? originalTimedSegments[currentScenario.id] : null;
+  const zhArr = segmentZh[currentScenario.id] || [];
+  let nlText = '';
+  let zhText = zhArr[idx] || '';
+
+  if (timedSegments && timedSegments[idx]) {
+    nlText = timedSegments[idx].text;
+  } else {
+    const lines = currentScenario.dialogue.split('\n').filter(l => l.trim());
+    nlText = lines[idx] || '';
+  }
+
+  const sentenceEl = document.getElementById('echo-sentence');
+  sentenceEl.innerHTML = `<div><div class="nl">${escapeHtml(nlText)}</div>${zhText ? `<div class="zh">${escapeHtml(zhText)}</div>` : ''}</div>`;
+}
+
+function setEchoPhase(phase, emoji, text) {
+  echoState.phase = phase;
+  const el = document.getElementById('echo-phase');
+  el.innerHTML = `<span class="emoji">${emoji}</span><div>${text}</div><div class="label">${phase.toUpperCase()}</div>`;
+}
+
+function setEchoRing(progress, label) {
+  const circumference = 339.3;
+  document.getElementById('echo-ring-fg').style.strokeDashoffset = circumference * (1 - progress);
+  document.getElementById('echo-ring-label').textContent = label;
+}
+
+function echoNext() {
+  if (echoState.timer) { clearTimeout(echoState.timer); echoState.timer = null; }
+  echoRunCycle(echoState.lineIdx);
+}
+
+function echoReplay() {
+  if (echoState.timer) { clearTimeout(echoState.timer); echoState.timer = null; }
+  echoRunCycle(echoState.lineIdx);
+}
+
+function echoSkip() {
+  if (echoState.timer) { clearTimeout(echoState.timer); echoState.timer = null; }
+  audio.pause();
+  echoState.lineIdx = Math.min(lineTimings.length - 1, echoState.lineIdx + 1);
+  updateEchoUI();
+  echoRunCycle(echoState.lineIdx);
+}
+
+function echoRunCycle(idx) {
+  if (!echoState.active) return;
+  echoState.lineIdx = idx;
+  updateEchoUI();
+  setActiveDialogueLine(idx);
+
+  const timing = lineTimings[idx];
+  if (!timing) return;
+
+  const pauseDur = parseFloat(document.getElementById('echo-pause').value) * 1000;
+  const repeatDur = parseFloat(document.getElementById('echo-repeat').value) * 1000;
+  const listenDur = (timing.end - timing.start) * 1000 / audio.playbackRate;
+
+  // Phase 1: LISTEN
+  setEchoPhase('listen', '🎧', '仔細聽這句話');
+  setEchoRing(0, '🎧');
+  setEffectiveCurrentTime(timing.start);
+  audio.play().then(() => {}).catch(() => {});
+
+  // Animate ring during listen
+  let listenStart = Date.now();
+  const listenAnim = setInterval(() => {
+    if (!echoState.active || echoState.phase !== 'listen') { clearInterval(listenAnim); return; }
+    const elapsed = Date.now() - listenStart;
+    setEchoRing(Math.min(1, elapsed / listenDur), '🎧');
+  }, 50);
+
+  echoState.timer = setTimeout(() => {
+    clearInterval(listenAnim);
+    audio.pause();
+
+    // Phase 2: ECHO — let it resonate in your mind
+    setEchoPhase('echo', '🧠', '在腦中迴想剛才的聲音...');
+    setEchoRing(0, '🧠');
+
+    let echoStart = Date.now();
+    const echoAnim = setInterval(() => {
+      if (!echoState.active || echoState.phase !== 'echo') { clearInterval(echoAnim); return; }
+      const elapsed = Date.now() - echoStart;
+      setEchoRing(Math.min(1, elapsed / pauseDur), '🧠');
+    }, 50);
+
+    echoState.timer = setTimeout(() => {
+      clearInterval(echoAnim);
+
+      // Phase 3: REPEAT — say it out loud
+      setEchoPhase('repeat', '🗣️', '現在大聲跟著說！');
+      setEchoRing(0, '🗣️');
+
+      // Play again softly as reference
+      audio.volume = 0.3;
+      setEffectiveCurrentTime(timing.start);
+      audio.play().catch(() => {});
+
+      let repeatStart = Date.now();
+      const repeatAnim = setInterval(() => {
+        if (!echoState.active || echoState.phase !== 'repeat') { clearInterval(repeatAnim); return; }
+        const elapsed = Date.now() - repeatStart;
+        setEchoRing(Math.min(1, elapsed / repeatDur), '🗣️');
+      }, 50);
+
+      echoState.timer = setTimeout(() => {
+        clearInterval(repeatAnim);
+        audio.pause();
+        audio.volume = 1.0;
+
+        // Done or auto-next
+        const autoNext = document.getElementById('echo-auto').checked;
+        if (autoNext && idx < lineTimings.length - 1) {
+          echoState.lineIdx = idx + 1;
+          setEchoPhase('listen', '✅', '很好！下一句...');
+          setEchoRing(1, '✅');
+          echoState.timer = setTimeout(() => echoRunCycle(idx + 1), 800);
+        } else if (idx >= lineTimings.length - 1) {
+          setEchoPhase('done', '🎉', '全部完成！太棒了！');
+          setEchoRing(1, '🎉');
+          document.getElementById('echo-main-btn').textContent = '🔄 再來一次';
+          document.getElementById('echo-main-btn').onclick = () => { echoState.lineIdx = 0; echoNext(); };
+        } else {
+          setEchoPhase('pause', '⏸', '準備好了就按「下一句」');
+          setEchoRing(1, '⏸');
+        }
+      }, repeatDur);
+    }, pauseDur);
+  }, listenDur);
+}
+
+// ── Overall progress dots ──
+function renderOverallProgress() {
+  const container = document.getElementById('overall-progress');
+  if (!container) return;
+  const scores = window._allQuizScores || {};
+  const total = scenarios.length;
+  const done = Object.keys(scores).length;
+  container.innerHTML = scenarios.map(s => {
+    const score = scores[s.id];
+    let cls = '';
+    if (currentScenario && s.id === currentScenario.id) cls += ' current';
+    if (score) {
+      const pct = score.correct / score.total;
+      cls += pct === 1 ? ' done' : ' partial';
+    }
+    return `<div class="overall-dot${cls}" title="${s.id}. ${s.title}${score ? ` (${score.correct}/${score.total})` : ''}"></div>`;
+  }).join('') + `<span class="overall-label">${done}/${total} 完成</span>`;
+}
+
+// ── Keyboard shortcuts ──
+document.addEventListener('keydown', function(e) {
+  if (e.target.tagName === 'INPUT') return;
+  switch(e.code) {
+    case 'Space': e.preventDefault(); togglePlay(); break;
+    case 'KeyA': setA(); break;
+    case 'KeyB': setB(); break;
+    case 'KeyL': toggleLoop(); break;
+    case 'KeyC': clearAB(); break;
+    case 'ArrowLeft': e.shiftKey ? prevSentence() : setEffectiveCurrentTime(getEffectiveCurrentTime() - 3); break;
+    case 'ArrowRight': e.shiftKey ? nextSentence() : setEffectiveCurrentTime(getEffectiveCurrentTime() + 3); break;
+    case 'KeyZ': toggleZh(); break;
+    case 'KeyD': toggleDictation(); break;
+    case 'KeyE': openEcho(); break;
+    case 'Escape': closeEcho(); break;
+  }
+});
+
+function formatTime(s) {
+  if (!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, '0')}`;
+}
+
+// ── localStorage ──
+const STORAGE_KEY = 'a2_luisteren';
+function saveState() {
+  const state = {
+    lastScenario: currentScenario?.id,
+    speed: audio.playbackRate,
+    useOriginal,
+    quizScores: window._allQuizScores || {}
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+function saveQuizScore(scenarioId, correct, total) {
+  if (!window._allQuizScores) window._allQuizScores = {};
+  window._allQuizScores[scenarioId] = { correct, total };
+  saveState();
+  updateScenarioBadges();
+}
+function updateScenarioBadges() {
+  const scores = window._allQuizScores || {};
+  scenarios.forEach(s => {
+    const btn = document.getElementById(`s-btn-${s.id}`);
+    if (!btn) return;
+    const existing = btn.querySelector('.score-badge');
+    if (existing) existing.remove();
+    const score = scores[s.id];
+    if (!score) return;
+    const pct = Math.round(score.correct / score.total * 100);
+    const cls = pct === 100 ? 'perfect' : pct >= 60 ? 'good' : 'low';
+    const badge = document.createElement('span');
+    badge.className = `score-badge ${cls}`;
+    badge.textContent = `${score.correct}/${score.total}`;
+    btn.querySelector('.type').appendChild(badge);
+  });
+}
+
+// ── Keyboard hint ──
+function showKbdHint() {
+  if (document.querySelector('.kbd-hint')) return;
+  const hint = document.createElement('div');
+  hint.className = 'kbd-hint';
+  hint.innerHTML = `
+    <button class="close-hint" onclick="this.parentElement.remove()">✕</button>
+    <div><kbd>Space</kbd> 播放/暫停</div>
+    <div><kbd>A</kbd> 設 A 點 · <kbd>B</kbd> 設 B 點</div>
+    <div><kbd>L</kbd> Loop · <kbd>C</kbd> 清除</div>
+    <div><kbd>←</kbd><kbd>→</kbd> ±3s · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 上/下句</div>
+    <div><kbd>Z</kbd> 中文翻譯 · <kbd>D</kbd> 聽寫模式</div>
+  `;
+  document.body.appendChild(hint);
+  // Auto-hide after 8s
+  setTimeout(() => { if (hint.parentElement) hint.style.opacity = '0'; }, 8000);
+  setTimeout(() => { if (hint.parentElement) hint.remove(); }, 8500);
+}
+
+// ── Init with state restore ──
+init();
+const saved = loadState();
+if (saved) {
+  if (saved.speed) {
+    document.getElementById('speed-slider').value = saved.speed;
+    document.getElementById('speed-label').textContent = `${parseFloat(saved.speed).toFixed(2)}x`;
+  }
+  if (saved.useOriginal !== undefined) useOriginal = saved.useOriginal;
+  if (saved.quizScores) window._allQuizScores = saved.quizScores;
+  updateScenarioBadges();
+  if (saved.lastScenario) loadScenario(saved.lastScenario);
+}
+// Show kbd hint on first visit
+if (!localStorage.getItem('a2_kbd_shown')) {
+  setTimeout(showKbdHint, 1500);
+  localStorage.setItem('a2_kbd_shown', '1');
+}
+// Save state periodically
+setInterval(saveState, 5000);
+</script>
+</body>
+</html>
